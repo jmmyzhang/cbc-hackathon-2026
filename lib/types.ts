@@ -64,6 +64,9 @@ export type ClaudeHypothesis = {
 
 export type ClaudeAnalysisResponse = {
   hypotheses: ClaudeHypothesis[]
+  how_you_felt: string
+  possible_causes: string[]
+  symptoms: string[]
   reflection_prompt: string
   medical_note: string | null
 }

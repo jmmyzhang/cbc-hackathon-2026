@@ -7,7 +7,7 @@ const anthropic = new Anthropic({ apiKey: process.env.ANTHROPIC_API_KEY })
 export async function analyzeMap(map: SensationMap): Promise<ClaudeAnalysisResponse> {
   const message = await anthropic.messages.create({
     model: 'claude-sonnet-4-6',
-    max_tokens: 1024,
+    max_tokens: 1600,
     temperature: 0,
     system: SYSTEM_PROMPT,
     messages: [{ role: 'user', content: buildUserMessage(map) }],
@@ -47,6 +47,9 @@ function validateResponse(raw: unknown): ClaudeAnalysisResponse {
 
   return {
     hypotheses,
+    how_you_felt: String(r.how_you_felt ?? ''),
+    possible_causes: Array.isArray(r.possible_causes) ? r.possible_causes.map(String) : [],
+    symptoms: Array.isArray(r.symptoms) ? r.symptoms.map(String) : [],
     reflection_prompt: String(r.reflection_prompt ?? ''),
     medical_note: r.medical_note ?? null,
   }

@@ -144,6 +144,60 @@ export default function InsightsView({ claudeResponse, sensationMap, backHref, b
           ))}
       </div>
 
+      {/* Summary card */}
+      {(claudeResponse.how_you_felt || claudeResponse.possible_causes?.length || claudeResponse.symptoms?.length) && (
+        <div style={{
+          background: '#FFFFFF', borderRadius: 16, padding: 16,
+          boxShadow: '0 2px 8px rgba(0,0,0,0.06)', marginTop: 16,
+          display: 'flex', flexDirection: 'column', gap: 14,
+        }}>
+          {claudeResponse.how_you_felt && (
+            <div>
+              <p style={{ fontSize: 11, fontWeight: 700, color: '#8A9A6E', textTransform: 'uppercase', letterSpacing: '0.6px', margin: '0 0 6px' }}>
+                How you felt
+              </p>
+              <p style={{ fontSize: 14, color: '#253018', lineHeight: 1.6, margin: 0 }}>
+                {claudeResponse.how_you_felt}
+              </p>
+            </div>
+          )}
+
+          {claudeResponse.symptoms?.length > 0 && (
+            <div>
+              <div style={{ height: 1, background: '#E8EDD6', marginBottom: 14 }} />
+              <p style={{ fontSize: 11, fontWeight: 700, color: '#8A9A6E', textTransform: 'uppercase', letterSpacing: '0.6px', margin: '0 0 8px' }}>
+                Symptoms
+              </p>
+              <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
+                {claudeResponse.symptoms.map((s, i) => (
+                  <div key={i} style={{ display: 'flex', gap: 8, alignItems: 'flex-start' }}>
+                    <span style={{ color: '#C96B3F', fontSize: 14, lineHeight: '1.5', flexShrink: 0 }}>·</span>
+                    <span style={{ fontSize: 13, color: '#5E6E42', lineHeight: 1.5 }}>{s}</span>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {claudeResponse.possible_causes?.length > 0 && (
+            <div>
+              <div style={{ height: 1, background: '#E8EDD6', marginBottom: 14 }} />
+              <p style={{ fontSize: 11, fontWeight: 700, color: '#8A9A6E', textTransform: 'uppercase', letterSpacing: '0.6px', margin: '0 0 8px' }}>
+                Possible causes
+              </p>
+              <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
+                {claudeResponse.possible_causes.map((c, i) => (
+                  <div key={i} style={{ display: 'flex', gap: 8, alignItems: 'flex-start' }}>
+                    <span style={{ color: '#C96B3F', fontSize: 14, lineHeight: '1.5', flexShrink: 0 }}>·</span>
+                    <span style={{ fontSize: 13, color: '#5E6E42', lineHeight: 1.5 }}>{c}</span>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+        </div>
+      )}
+
       {/* Reflection prompt */}
       {claudeResponse.reflection_prompt && (
         <div style={{

@@ -2,6 +2,7 @@
 
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
+import { useRef, useState } from 'react'
 
 const NAV_ITEMS = [
   {
@@ -44,6 +45,73 @@ const NAV_ITEMS = [
 
 const HIDDEN_ON = ['/login', '/callback']
 
+type Ripple = { id: number; x: number; y: number }
+
+function NavItem({ href, label, icon, isActive }: {
+  href: string; label: string; icon: React.ReactNode; isActive: boolean
+}) {
+  const [ripples, setRipples] = useState<Ripple[]>([])
+  const nextId = useRef(0)
+
+  function handlePointerDown(e: React.PointerEvent<HTMLAnchorElement>) {
+    const rect = e.currentTarget.getBoundingClientRect()
+    const x = e.clientX - rect.left
+    const y = e.clientY - rect.top
+    const id = nextId.current++
+    setRipples(prev => [...prev, { id, x, y }])
+    setTimeout(() => setRipples(prev => prev.filter(r => r.id !== id)), 500)
+  }
+
+  return (
+    <Link
+      href={href}
+      aria-label={label}
+      aria-current={isActive ? 'page' : undefined}
+      onPointerDown={handlePointerDown}
+      style={{
+        flex: 1,
+        position: 'relative',
+        overflow: 'hidden',
+        display: 'flex',
+        flexDirection: 'column',
+        alignItems: 'center',
+        justifyContent: 'center',
+        gap: 3,
+        borderRadius: 24,
+        textDecoration: 'none',
+        background: isActive ? '#C96B3F' : 'transparent',
+        color: isActive ? '#FFFFFF' : '#8A9A6E',
+        transition: 'background 200ms ease',
+        minHeight: 44,
+      }}
+    >
+      {ripples.map(r => (
+        <span
+          key={r.id}
+          style={{
+            position: 'absolute',
+            left: r.x,
+            top: r.y,
+            width: 8,
+            height: 8,
+            marginLeft: -4,
+            marginTop: -4,
+            borderRadius: '50%',
+            background: isActive ? 'rgba(255,255,255,0.35)' : 'rgba(201,107,63,0.25)',
+            transform: 'scale(0)',
+            animation: 'ripple 500ms ease-out forwards',
+            pointerEvents: 'none',
+          }}
+        />
+      ))}
+      {icon}
+      <span style={{ fontSize: 9, fontWeight: 600, letterSpacing: '0.4px' }}>
+        {label}
+      </span>
+    </Link>
+  )
+}
+
 export default function BottomNav() {
   const pathname = usePathname()
 
@@ -65,31 +133,15 @@ export default function BottomNav() {
         background: '#FFFFFF', borderRadius: 32,
         border: '1px solid #C8D4A8', padding: 4, gap: 0,
       }}>
-        {NAV_ITEMS.map(item => {
-          const isActive = pathname.startsWith(item.href)
-          return (
-            <Link
-              key={item.href}
-              href={item.href}
-              aria-label={item.label}
-              aria-current={isActive ? 'page' : undefined}
-              style={{
-                flex: 1, display: 'flex', flexDirection: 'column',
-                alignItems: 'center', justifyContent: 'center', gap: 3,
-                borderRadius: 24, textDecoration: 'none',
-                background: isActive ? '#C96B3F' : 'transparent',
-                color: isActive ? '#FFFFFF' : '#8A9A6E',
-                transition: 'background 200ms ease',
-                minHeight: 44,
-              }}
-            >
-              {item.icon}
-              <span style={{ fontSize: 9, fontWeight: 600, letterSpacing: '0.4px' }}>
-                {item.label}
-              </span>
-            </Link>
-          )
-        })}
+        {NAV_ITEMS.map(item => (
+          <NavItem
+            key={item.href}
+            href={item.href}
+            label={item.label}
+            icon={item.icon}
+            isActive={pathname.startsWith(item.href)}
+          />
+        ))}
       </div>
     </nav>
   )

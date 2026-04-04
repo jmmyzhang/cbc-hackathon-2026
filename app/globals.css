@@ -66,6 +66,20 @@ button, a, [role="button"] {
   min-width: 44px;
 }
 
+/* Press feedback — instant lighten on press, quick restore on release */
+button, a {
+  transition: filter 150ms ease;
+}
+button:active, a:active {
+  filter: brightness(0.82);
+  transition: filter 0ms;
+}
+
+/* Nav item ripple */
+@keyframes ripple {
+  to { transform: scale(10); opacity: 0; }
+}
+
 /* Hide scrollbar while keeping scroll functionality */
 .no-scrollbar {
   -ms-overflow-style: none;
