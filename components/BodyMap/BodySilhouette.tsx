@@ -43,7 +43,7 @@ function regionStyle(selected: boolean): React.CSSProperties {
   return {
     fill: selected ? 'rgba(160,96,48,0.35)' : '#D4A0A0',
     stroke: selected ? '#A06030' : 'rgba(156,79,79,0.3)',
-    strokeWidth: selected ? 1.5 : 0.5,
+    strokeWidth: 0.75,
     cursor: 'pointer',
     transition: 'fill 300ms ease, stroke 300ms ease',
     outline: 'none',
@@ -72,7 +72,7 @@ export default function BodySilhouette({ view, selectedRegions, activeRegion, on
   return (
     <svg
       viewBox="0 0 120 298"
-      style={{ width: '100%', maxWidth: 160, height: 'auto' }}
+      style={{ width: '100%', maxWidth: 160, height: 'auto', overflow: 'visible' }}
       role="img"
       aria-label={`${view === 'front' ? 'Front' : 'Back'} body map — tap to select, long press to remove`}
     >

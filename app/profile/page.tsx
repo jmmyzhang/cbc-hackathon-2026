@@ -3,6 +3,7 @@ import { redirect } from 'next/navigation'
 import Box from '@mui/material/Box'
 import Typography from '@mui/material/Typography'
 import ProfileStats from '@/components/Profile/ProfileStats'
+import EmotionHeatmap from '@/components/Profile/EmotionHeatmap'
 import SignOutButton from '@/components/Profile/SignOutButton'
 
 export default async function ProfilePage() {
@@ -32,6 +33,7 @@ export default async function ProfilePage() {
         {user.email} · {allSessions.length} session{allSessions.length !== 1 ? 's' : ''}
       </Typography>
 
+      <EmotionHeatmap sessions={allSessions} />
       <ProfileStats sessions={allSessions} />
 
       <SignOutButton signOut={signOut} />

@@ -75,31 +75,40 @@ export default function SessionCard({ session, isFirst = false, isLast = false, 
     ? (confirmations[topHypothesis.emotion] ?? CONFIDENCE_DEFAULT[topHypothesis.confidence] ?? 5)
     : 0
 
+  const SNAP_WIDTH = 88
   const [offsetX, setOffsetX] = useState(0)
-  const [isDragging, setIsDragging] = useState(false)
+  const [animate, setAnimate] = useState(false)
+  const isDraggingRef = useRef(false)
   const startXRef = useRef(0)
   const didSwipeRef = useRef(false)
+  const offsetXRef = useRef(0)
 
   function handlePointerDown(e: React.PointerEvent) {
+    e.currentTarget.setPointerCapture(e.pointerId)
     startXRef.current = e.clientX
     didSwipeRef.current = false
-    setIsDragging(true)
+    isDraggingRef.current = true
+    setAnimate(false)
   }
 
   function handlePointerMove(e: React.PointerEvent) {
-    if (!isDragging) return
+    if (!isDraggingRef.current) return
     const dx = e.clientX - startXRef.current
     if (Math.abs(dx) > 4) didSwipeRef.current = true
-    const clamped = Math.max(-72, Math.min(0, dx))
+    const clamped = Math.max(-SNAP_WIDTH, Math.min(0, dx))
+    offsetXRef.current = clamped
     setOffsetX(clamped)
   }
 
   function handlePointerUp() {
-    setIsDragging(false)
-    if (offsetX < -36) {
-      setOffsetX(-72)
+    isDraggingRef.current = false
+    setAnimate(true)
+    if (offsetXRef.current < -(SNAP_WIDTH / 2)) {
+      setOffsetX(-SNAP_WIDTH)
+      offsetXRef.current = -SNAP_WIDTH
     } else {
       setOffsetX(0)
+      offsetXRef.current = 0
     }
   }
 
@@ -125,7 +134,7 @@ export default function SessionCard({ session, isFirst = false, isLast = false, 
 
         {/* Swipe container */}
         <div
-          style={{ position: 'relative', overflow: 'hidden', borderRadius: 12 }}
+          style={{ position: 'relative', overflow: 'hidden', borderRadius: 16, touchAction: 'pan-y' }}
           onPointerDown={handlePointerDown}
           onPointerMove={handlePointerMove}
           onPointerUp={handlePointerUp}
@@ -133,7 +142,7 @@ export default function SessionCard({ session, isFirst = false, isLast = false, 
         >
           {/* Delete button revealed behind card */}
           <div style={{
-            position: 'absolute', right: 0, top: 0, bottom: 0, width: 72,
+            position: 'absolute', right: 0, top: 0, bottom: 0, width: 88,
             background: '#A84040', display: 'flex', alignItems: 'center',
             justifyContent: 'center', borderRadius: 12,
           }}>
@@ -154,7 +163,7 @@ export default function SessionCard({ session, isFirst = false, isLast = false, 
           {/* Card — slides left on swipe */}
           <div style={{
             transform: `translateX(${offsetX}px)`,
-            transition: isDragging ? 'none' : 'transform 200ms ease',
+            transition: animate ? 'transform 200ms ease' : 'none',
           }}>
             <Card>
               <CardActionArea

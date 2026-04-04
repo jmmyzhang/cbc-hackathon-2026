@@ -99,7 +99,7 @@ function LoginForm() {
                     type="checkbox"
                     checked={accepted}
                     onChange={e => setAccepted(e.target.checked)}
-                    style={{ width: 18, height: 18, marginTop: 2, accentColor: '#A06030', flexShrink: 0, cursor: 'pointer' }}
+                    style={{ width: 18, height: 18, marginTop: 1, accentColor: '#A06030', flexShrink: 0, cursor: 'pointer', display: 'block' }}
                 />
                 <span style={{ fontSize: 12, color: '#9E4F4F', lineHeight: 1.4 }}>
                     I understand Soma is not a medical or therapeutic tool
