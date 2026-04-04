@@ -59,7 +59,7 @@ export default function CrisisPage() {
           textDecoration: 'underline',
         }}
       >
-        Return to BodyMap
+        Return to Soma
       </Link>
     </div>
   )

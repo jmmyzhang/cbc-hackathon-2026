@@ -6,7 +6,7 @@ test.describe('Login page', () => {
   })
 
   test('renders branding and disclaimer', async ({ page }) => {
-    await expect(page.getByRole('heading', { name: 'BodyMap' })).toBeVisible()
+    await expect(page.getByRole('heading', { name: 'Soma' })).toBeVisible()
     await expect(page.getByText(/not a medical or therapeutic tool/).first()).toBeVisible()
     await expect(page.getByLabel('Email address')).toBeVisible()
     await expect(page.getByLabel('Send magic link')).toBeVisible()

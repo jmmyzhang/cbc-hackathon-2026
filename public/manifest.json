@@ -1,6 +1,6 @@
 {
-  "name": "BodyMap",
-  "short_name": "BodyMap",
+  "name": "Soma",
+  "short_name": "Soma",
   "description": "Explore your body sensations to understand your emotional states",
   "start_url": "/map",
   "display": "standalone",

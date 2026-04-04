@@ -12,13 +12,13 @@ const dmSans = DM_Sans({
 })
 
 export const metadata: Metadata = {
-  title: 'BodyMap',
+  title: 'Soma',
   description: 'Explore your body sensations to understand your emotional states',
   manifest: '/manifest.json',
   appleWebApp: {
     capable: true,
     statusBarStyle: 'default',
-    title: 'BodyMap',
+    title: 'Soma',
   },
 }
 

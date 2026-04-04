@@ -67,7 +67,7 @@ function LoginForm() {
                     🫀
                 </Box>
                 <Typography variant="h5" sx={{ fontWeight: 700, mb: 0.75 }}>
-                    BodyMap
+                    Soma
                 </Typography>
                 <Typography variant="body2" sx={{ color: "text.secondary" }}>
                     Explore body sensations. Understand emotions.
@@ -85,7 +85,7 @@ function LoginForm() {
                 }}
             >
                 <Typography variant="caption" sx={{ lineHeight: 1.5 }}>
-                    BodyMap helps you explore connections between body sensations and emotions.
+                    Soma helps you explore connections between body sensations and emotions.
                     It is <strong>not a medical or therapeutic tool</strong>. If you&apos;re in crisis,
                     please reach out to a professional.
                 </Typography>
@@ -105,7 +105,7 @@ function LoginForm() {
                 }
                 label={
                     <Typography variant="caption" sx={{ lineHeight: 1.4 }}>
-                        I understand BodyMap is not a medical or therapeutic tool
+                        I understand Soma is not a medical or therapeutic tool
                     </Typography>
                 }
             />

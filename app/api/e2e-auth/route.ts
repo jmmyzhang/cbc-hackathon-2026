@@ -8,8 +8,8 @@ import { createServerClient, type CookieOptions } from '@supabase/ssr'
 import { createClient } from '@supabase/supabase-js'
 import { cookies } from 'next/headers'
 
-const TEST_EMAIL = 'e2e@bodymap.test'
-const TEST_PASSWORD = 'e2e-bodymap-test-pw!'
+const TEST_EMAIL = 'e2e@soma.test'
+const TEST_PASSWORD = 'e2e-soma-test-pw!'
 
 export async function GET() {
   if (process.env.NODE_ENV === 'production') {

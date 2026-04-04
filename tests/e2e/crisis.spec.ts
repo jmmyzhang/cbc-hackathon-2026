@@ -26,8 +26,8 @@ test.describe('Crisis page', () => {
     await expect(textLine).toHaveAttribute('target', '_blank')
   })
 
-  test('return to BodyMap link navigates to /map', async ({ page }) => {
-    await page.getByRole('link', { name: 'Return to BodyMap' }).click()
+  test('return to Soma link navigates to /map', async ({ page }) => {
+    await page.getByRole('link', { name: 'Return to Soma' }).click()
     // Will redirect to /login if unauthenticated — that's correct middleware behaviour
     await expect(page).toHaveURL(/\/(map|login)/)
   })
