@@ -1,6 +1,6 @@
 'use client'
 
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Session } from '@/lib/types'
 import SessionCard from './SessionCard'
 
@@ -48,6 +48,13 @@ interface Props {
 export default function HistoryList({ sessions }: Props) {
   const [activeFilter, setActiveFilter] = useState<FilterKey | null>(null)
   const [showFilters, setShowFilters] = useState(false)
+  const [showScrollTop, setShowScrollTop] = useState(false)
+
+  useEffect(() => {
+    const handler = () => setShowScrollTop(window.scrollY > 300)
+    window.addEventListener('scroll', handler, { passive: true })
+    return () => window.removeEventListener('scroll', handler)
+  }, [])
 
   const displayed = activeFilter ? filterSessions(sessions, activeFilter) : sessions
 
@@ -136,6 +143,33 @@ export default function HistoryList({ sessions }: Props) {
             />
           ))}
         </div>
+      )}
+      {showScrollTop && (
+        <button
+          type="button"
+          aria-label="Scroll to top"
+          onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
+          style={{
+            position: 'fixed',
+            bottom: 'calc(100px + env(safe-area-inset-bottom))',
+            right: 20,
+            width: 44,
+            height: 44,
+            borderRadius: 999,
+            background: '#C96B3F',
+            border: 'none',
+            cursor: 'pointer',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            boxShadow: '0 4px 12px rgba(201,107,63,0.4)',
+            zIndex: 10,
+          }}
+        >
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+            <path d="M12 19V5M5 12l7-7 7 7" />
+          </svg>
+        </button>
       )}
     </>
   )
