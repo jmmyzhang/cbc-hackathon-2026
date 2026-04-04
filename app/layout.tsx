@@ -20,6 +20,7 @@ export const viewport: Viewport = {
   initialScale: 1,
   maximumScale: 1,
   userScalable: false,
+  viewportFit: 'cover',
 }
 
 export default function RootLayout({
@@ -37,7 +38,7 @@ export default function RootLayout({
       </head>
       <body>
         <SafetyBanner />
-        <main className="pb-20 pt-10">
+        <main className="pb-20" style={{ paddingTop: 'calc(36px + env(safe-area-inset-top))' }}>
           {children}
         </main>
         <BottomNav />

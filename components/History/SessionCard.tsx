@@ -47,9 +47,21 @@ export default function SessionCard({ session, isFirst = false, isLast = false }
   const regions = session.sensation_map.regions
   const visibleRegions = regions.slice(0, 3)
   const extraCount = regions.length - 3
-  const topDescriptors = regions.flatMap(r => [r.quality, r.intensity].filter(Boolean)).slice(0, 3)
-  const topHypothesis = session.claude_response?.hypotheses?.[0]
-  const topScore = topHypothesis?.confidence === 'high' ? 8 : topHypothesis?.confidence === 'medium' ? 5 : 3
+
+  const confirmations = session.user_confirmations ?? {}
+  const hypotheses = session.claude_response?.hypotheses ?? []
+  // Pick the hypothesis with the highest user resonance score (fall back to confidence default)
+  const CONFIDENCE_DEFAULT: Record<string, number> = { high: 8, medium: 5, low: 3 }
+  const topHypothesis = hypotheses.length > 0
+    ? hypotheses.reduce((best, h) => {
+        const bScore = confirmations[best.emotion] ?? CONFIDENCE_DEFAULT[best.confidence] ?? 5
+        const hScore = confirmations[h.emotion] ?? CONFIDENCE_DEFAULT[h.confidence] ?? 5
+        return hScore > bScore ? h : best
+      })
+    : null
+  const topScore = topHypothesis
+    ? (confirmations[topHypothesis.emotion] ?? CONFIDENCE_DEFAULT[topHypothesis.confidence] ?? 5)
+    : 0
 
   return (
     <div style={{ display: 'flex', gap: 0 }}>
@@ -80,23 +92,29 @@ export default function SessionCard({ session, isFirst = false, isLast = false }
             cursor: 'pointer',
             transition: 'box-shadow 150ms ease',
           }}>
-            {/* Region pills + descriptors */}
-            <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6, alignItems: 'center' }}>
-              {visibleRegions.map(r => (
-                <span key={r.regionId} style={{
-                  fontSize: 11, fontWeight: 600, color: '#C96B3F',
-                  background: '#C96B3F18', padding: '3px 10px', borderRadius: 999,
-                }}>
-                  {REGION_SHORT[r.regionId] ?? r.regionId}
-                </span>
-              ))}
+            {/* Region pills + per-region descriptors */}
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 5 }}>
+              {visibleRegions.map(r => {
+                const descriptors = [r.quality, r.intensity, r.movement].filter(Boolean)
+                return (
+                  <div key={r.regionId} style={{ display: 'flex', alignItems: 'center', gap: 7, flexWrap: 'wrap' }}>
+                    <span style={{
+                      fontSize: 11, fontWeight: 600, color: '#C96B3F',
+                      background: '#C96B3F18', padding: '2px 9px', borderRadius: 999,
+                      flexShrink: 0,
+                    }}>
+                      {REGION_SHORT[r.regionId] ?? r.regionId}
+                    </span>
+                    {descriptors.length > 0 && (
+                      <span style={{ fontSize: 11, color: '#8A9A6E' }}>
+                        {descriptors.join(' · ')}
+                      </span>
+                    )}
+                  </div>
+                )
+              })}
               {extraCount > 0 && (
-                <span style={{ fontSize: 11, color: '#8A9A6E' }}>+{extraCount} more</span>
-              )}
-              {topDescriptors.length > 0 && (
-                <span style={{ fontSize: 11, color: '#8A9A6E' }}>
-                  {topDescriptors.join(' · ')}
-                </span>
+                <span style={{ fontSize: 11, color: '#8A9A6E', paddingLeft: 2 }}>+{extraCount} more</span>
               )}
             </div>
 

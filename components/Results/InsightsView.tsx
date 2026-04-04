@@ -84,9 +84,27 @@ export default function InsightsView({ claudeResponse, sensationMap, backHref, b
         Your insights
       </h1>
       {sensationMap && (
-        <p style={{ fontSize: 13, color: '#5E6E42', margin: '0 0 16px' }}>
-          {sensationMap.regions.map(r => REGION_SHORT[r.regionId] ?? r.regionId).join(' · ')}
-        </p>
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 6, marginBottom: 16 }}>
+          {sensationMap.regions.map(r => {
+            const descriptors = [r.quality, r.intensity, r.movement].filter(Boolean)
+            return (
+              <div key={r.regionId} style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
+                <span style={{
+                  fontSize: 11, fontWeight: 700, color: '#C96B3F',
+                  background: '#C96B3F18', padding: '3px 10px', borderRadius: 999,
+                  flexShrink: 0,
+                }}>
+                  {REGION_SHORT[r.regionId] ?? r.regionId}
+                </span>
+                {descriptors.length > 0 && (
+                  <span style={{ fontSize: 12, color: '#5E6E42' }}>
+                    {descriptors.join(' · ')}
+                  </span>
+                )}
+              </div>
+            )
+          })}
+        </div>
       )}
 
       {/* Claude banner */}
@@ -103,17 +121,23 @@ export default function InsightsView({ claudeResponse, sensationMap, backHref, b
         </span>
       </div>
 
-      {/* Hypothesis cards */}
+      {/* Hypothesis cards — sorted by resonance score descending */}
       <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
-        {claudeResponse.hypotheses.map((h, i) => (
-          <HypothesisCard
-            key={i}
-            hypothesis={h}
-            index={i}
-            score={confirmations[h.emotion] ?? CONFIDENCE_DEFAULT_SCORE[h.confidence] ?? 5}
-            onScoreChange={(s) => setConfirmations(prev => ({ ...prev, [h.emotion]: s }))}
-          />
-        ))}
+        {[...claudeResponse.hypotheses]
+          .sort((a, b) => {
+            const aScore = confirmations[a.emotion] ?? CONFIDENCE_DEFAULT_SCORE[a.confidence] ?? 5
+            const bScore = confirmations[b.emotion] ?? CONFIDENCE_DEFAULT_SCORE[b.confidence] ?? 5
+            return bScore - aScore
+          })
+          .map((h, i) => (
+            <HypothesisCard
+              key={h.emotion}
+              hypothesis={h}
+              index={i}
+              score={confirmations[h.emotion] ?? CONFIDENCE_DEFAULT_SCORE[h.confidence] ?? 5}
+              onScoreChange={(s) => setConfirmations(prev => ({ ...prev, [h.emotion]: s }))}
+            />
+          ))}
       </div>
 
       {/* Reflection prompt */}
