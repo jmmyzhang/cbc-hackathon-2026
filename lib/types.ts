@@ -12,6 +12,7 @@ export type BodyRegion =
   | 'left-hand'
   | 'right-hand'
   | 'upper-back'
+  | 'lower-back'
   | 'hips'
   | 'left-leg'
   | 'right-leg'
@@ -21,7 +22,7 @@ export type BodyRegion =
 export const BODY_REGIONS: BodyRegion[] = [
   'head', 'neck', 'chest', 'left-shoulder', 'right-shoulder',
   'left-arm', 'right-arm', 'stomach', 'left-hand', 'right-hand',
-  'upper-back', 'hips', 'left-leg', 'right-leg', 'left-foot', 'right-foot',
+  'upper-back', 'lower-back', 'hips', 'left-leg', 'right-leg', 'left-foot', 'right-foot',
 ]
 
 export const DESCRIPTOR_OPTIONS = {
