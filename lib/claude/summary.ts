@@ -60,7 +60,7 @@ export async function generateSummaryNarrative(stats: SummaryStats): Promise<str
   const to = new Date(stats.dateRange.to).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })
 
   const userMessage =
-    `I've been tracking body sensations across ${stats.sessionCount} sessions (${from} – ${to}).\n\n` +
+    `I've been tracking body sensations across ${stats.sessionCount} sessions (${from} to ${to}).\n\n` +
     `Top emotions by resonance: ${emotionList}\n` +
     `Most activated body regions: ${regionList}\n\n` +
     `Write a brief 2–3 sentence reflection on what these patterns might suggest. Focus on self-awareness and patterns, not medical advice.`
@@ -70,9 +70,13 @@ export async function generateSummaryNarrative(stats: SummaryStats): Promise<str
     max_tokens: 300,
     temperature: 0,
     system:
-      'You are a compassionate reflection partner helping someone understand their emotional patterns through body sensations. ' +
-      'Write warm, non-clinical 2–3 sentence reflections. Never give medical advice or make clinical diagnoses. ' +
-      'Focus on patterns, self-awareness, and gentle curiosity.',
+      'You are a body-awareness tool that summarises emotional patterns from session data. ' +
+      'Write a plain 2-3 sentence observation. ' +
+      'Do not use em-dashes, emojis, markdown, asterisks, headers, or bullet points. ' +
+      'Do not use the pattern "not X, but Y". ' +
+      'Do not use filler phrases like "it makes sense", "it\'s understandable", "be gentle with yourself", or "that\'s a lot to carry". ' +
+      'Do not give medical advice or make clinical diagnoses. ' +
+      'Use neutral, direct language.',
     messages: [{ role: 'user', content: userMessage }],
   })
 
