@@ -4,23 +4,41 @@ import { analyzePatterns, PatternResult } from '@/lib/claude/pattern'
 import { Session } from '@/lib/types'
 
 const MIN_SESSIONS = 5
-const STALENESS_HOURS = 24
 
-export async function POST(): Promise<NextResponse<PatternResult | { error: string }>> {
+export async function POST(request: Request): Promise<NextResponse<PatternResult | { error: string }>> {
   const supabase = await createClient()
   const { data: { user } } = await supabase.auth.getUser()
   if (!user) {
     return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
   }
 
-  const { data: sessions } = await supabase
-    .from('sessions')
-    .select('*')
-    .eq('user_id', user.id)
-    .order('created_at', { ascending: false })
-    .limit(20)
+  let sessionIds: string[] | undefined
+  try {
+    const body = await request.json()
+    sessionIds = body.sessionIds
+  } catch {
+    // empty body — fall back to all sessions
+  }
 
-  const list: Session[] = sessions ?? []
+  let list: Session[]
+
+  if (Array.isArray(sessionIds) && sessionIds.length > 0) {
+    const { data } = await supabase
+      .from('sessions')
+      .select('*')
+      .eq('user_id', user.id)
+      .in('id', sessionIds)
+      .order('created_at', { ascending: false })
+    list = data ?? []
+  } else {
+    const { data } = await supabase
+      .from('sessions')
+      .select('*')
+      .eq('user_id', user.id)
+      .order('created_at', { ascending: false })
+      .limit(20)
+    list = data ?? []
+  }
 
   if (list.length < MIN_SESSIONS) {
     return NextResponse.json(
@@ -29,31 +47,12 @@ export async function POST(): Promise<NextResponse<PatternResult | { error: stri
     )
   }
 
-  const { data: existing } = await supabase
-    .from('patterns')
-    .select('*')
-    .eq('user_id', user.id)
-    .order('generated_at', { ascending: false })
-    .limit(1)
-    .single()
-
-  if (existing) {
-    const age = Date.now() - new Date(existing.generated_at).getTime()
-    const staleMs = STALENESS_HOURS * 60 * 60 * 1000
-    if (age < staleMs) {
-      return NextResponse.json({
-        insight: existing.insight,
-        sessions_referenced: existing.sessions_referenced,
-      })
-    }
-  }
-
   let result: PatternResult
   try {
     result = await analyzePatterns(list)
   } catch (err) {
     console.error('Pattern analysis error:', err)
-    return NextResponse.json({ error: 'Pattern analysis failed — please try again.' }, { status: 502 })
+    return NextResponse.json({ error: 'Pattern analysis failed. Please try again.' }, { status: 502 })
   }
 
   const { error: dbError } = await supabase

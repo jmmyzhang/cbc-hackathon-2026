@@ -1,25 +1,42 @@
 'use client'
 
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import Box from '@mui/material/Box'
 import Typography from '@mui/material/Typography'
+import { Session } from '@/lib/types'
 
 interface Props {
-  sessionCount: number
-  initialInsight?: string | null
+  sessions: Session[]
 }
 
-export default function PatternInsight({ sessionCount, initialInsight }: Props) {
-  const [insight, setInsight] = useState<string | null>(initialInsight ?? null)
+export default function PatternInsight({ sessions }: Props) {
+  const [insight, setInsight] = useState<string | null>(null)
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState(false)
+  const prevKeyRef = useRef<string>('')
+
+  const sessionIds = sessions.map(s => s.id)
+  const cacheKey = sessionIds.sort().join(',')
 
   useEffect(() => {
-    if (insight || sessionCount < 5) return
+    if (sessions.length < 5) {
+      setInsight(null)
+      return
+    }
+
+    if (cacheKey === prevKeyRef.current) return
+    prevKeyRef.current = cacheKey
 
     let cancelled = false
+    setInsight(null)
+    setError(false)
     setLoading(true)
-    fetch('/api/pattern', { method: 'POST' })
+
+    fetch('/api/pattern', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ sessionIds }),
+    })
       .then(async res => {
         if (!res.ok) throw new Error()
         const data = await res.json()
@@ -29,9 +46,9 @@ export default function PatternInsight({ sessionCount, initialInsight }: Props) 
       .finally(() => { if (!cancelled) setLoading(false) })
 
     return () => { cancelled = true }
-  }, [insight, sessionCount])
+  }, [cacheKey, sessions.length, sessionIds])
 
-  if (sessionCount < 5 || error) return null
+  if (sessions.length < 5 || error) return null
   if (!insight && !loading) return null
 
   return (
@@ -47,14 +64,12 @@ export default function PatternInsight({ sessionCount, initialInsight }: Props) 
         position: 'relative',
       }}
     >
-      {/* Accent bar */}
       <Box sx={{
         height: 3,
         background: 'linear-gradient(90deg, #C96B3F 0%, #D4904A 60%, #E8C4A0 100%)',
       }} />
 
       <Box sx={{ p: 2, display: 'flex', gap: 1.5, alignItems: 'flex-start' }}>
-        {/* Icon */}
         <Box sx={{
           width: 36,
           height: 36,

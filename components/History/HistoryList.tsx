@@ -50,10 +50,9 @@ function filterSessions(sessions: Session[], key: FilterKey): Session[] {
 
 interface Props {
   sessions: Session[]
-  patternInsight?: string | null
 }
 
-export default function HistoryList({ sessions, patternInsight }: Props) {
+export default function HistoryList({ sessions }: Props) {
   const [items, setItems] = useState<Session[]>(sessions)
   const [activeFilter, setActiveFilter] = useState<FilterKey | null>(null)
   const [showFilters, setShowFilters] = useState(false)
@@ -137,7 +136,7 @@ export default function HistoryList({ sessions, patternInsight }: Props) {
         </Box>
       )}
 
-      <PatternInsight sessionCount={items.length} initialInsight={patternInsight} />
+      <PatternInsight sessions={displayed} />
 
       {/* Summarize button */}
       <Box sx={{ display: 'flex', justifyContent: 'flex-end', mb: 2 }}>
