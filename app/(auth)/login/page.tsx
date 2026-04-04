@@ -60,11 +60,11 @@ function LoginForm() {
                         width: 64, height: 64, borderRadius: "20px",
                         bgcolor: "primary.main",
                         display: "flex", alignItems: "center", justifyContent: "center",
-                        fontSize: 28, mx: "auto", mb: 2,
+                        mx: "auto", mb: 2,
                     }}
                     aria-hidden="true"
                 >
-                    🫀
+                    <img src="/soma-logo.svg" width={42} height={42} alt="" />
                 </Box>
                 <Typography variant="h5" sx={{ fontWeight: 700, mb: 0.75 }}>
                     Soma
