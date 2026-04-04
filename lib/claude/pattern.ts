@@ -21,10 +21,11 @@ Your job is to find ONE compelling pattern — a recurring link between a specif
 - Connections between specific descriptors (e.g. "heavy", "tight") and specific emotions
 
 Rules:
-- Be warm and specific — reference the actual body region, descriptor, and emotion.
-- Use "often" or "tends to" — never absolute certainty.
+- Be warm and specific. Reference the actual body region, descriptor, and emotion.
+- Use "often" or "tends to". Never absolute certainty.
 - Keep it to ONE clear sentence, like: "You often feel heaviness in your chest before rating Anxiety 8+/10"
 - The sentence should feel like a personal insight, not a clinical observation.
+- Do NOT use em dashes or en dashes. Use commas, periods, or "to" instead.
 - Do NOT mention therapy, diagnosis, or medical conditions.
 - Return ONLY valid JSON matching the schema below. No prose outside the JSON.
 
@@ -92,7 +93,7 @@ export async function analyzePatterns(sessions: Session[]): Promise<PatternResul
   }
 
   return {
-    insight: parsed.insight,
+    insight: parsed.insight.replace(/[\u2013\u2014]/g, '-'),
     sessions_referenced: Array.isArray(parsed.session_ids) ? parsed.session_ids : [],
   }
 }
