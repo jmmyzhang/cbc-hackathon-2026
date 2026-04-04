@@ -123,6 +123,13 @@ const theme = createTheme({
         },
       },
     },
+    MuiCardActionArea: {
+      styleOverrides: {
+        focusHighlight: {
+          display: 'none',
+        },
+      },
+    },
     MuiDivider: {
       styleOverrides: {
         root: {

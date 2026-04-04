@@ -22,16 +22,20 @@ const REGION_SHORT: Record<string, string> = {
 
 function MiniBoxes({ score }: { score: number }) {
   return (
-    <Box sx={{ display: 'flex', gap: '3px' }}>
-      {Array.from({ length: 10 }, (_, i) => (
-        <Box key={i} sx={{
-          width: 14, height: 10, borderRadius: '2px',
-          bgcolor: i < score ? 'primary.main' : '#EDF0E4',
-          border: i < score ? 'none' : '1px solid',
-          borderColor: 'divider',
-          flexShrink: 0,
-        }} />
-      ))}
+    <Box sx={{ display: 'flex', gap: '2px', alignItems: 'flex-end', height: 20 }}>
+      {Array.from({ length: 10 }, (_, i) => {
+        const barH = Math.round(4 + (i / 9) * 16)
+        const filled = i < score
+        return (
+          <Box key={i} sx={{
+            width: 5, height: barH, borderRadius: '2px', flexShrink: 0,
+            ...(filled
+              ? { bgcolor: 'primary.main' }
+              : { bgcolor: '#EDF0E4', border: '1px solid', borderColor: 'divider' }
+            ),
+          }} />
+        )
+      })}
     </Box>
   )
 }
@@ -123,7 +127,7 @@ export default function SessionCard({ session, isFirst = false, isLast = false, 
 
         {/* Swipe container */}
         <div
-          style={{ position: 'relative', overflow: 'hidden', borderRadius: 12 }}
+          style={{ position: 'relative', overflow: 'hidden', borderRadius: 16 }}
           onPointerDown={handlePointerDown}
           onPointerMove={handlePointerMove}
           onPointerUp={handlePointerUp}
@@ -133,7 +137,7 @@ export default function SessionCard({ session, isFirst = false, isLast = false, 
           <div style={{
             position: 'absolute', right: 0, top: 0, bottom: 0, width: 72,
             background: '#E53935', display: 'flex', alignItems: 'center',
-            justifyContent: 'center', borderRadius: 12,
+            justifyContent: 'center', borderRadius: 16,
           }}>
             <button
               type="button"
@@ -159,7 +163,7 @@ export default function SessionCard({ session, isFirst = false, isLast = false, 
                 component={Link}
                 href={`/insights/${session.id}`}
                 onClick={(e: React.MouseEvent) => { if (didSwipeRef.current) e.preventDefault() }}
-                sx={{ p: 1.75, display: 'flex', flexDirection: 'column', gap: 1.25 }}
+                sx={{ p: 1.75, display: 'flex', flexDirection: 'column', gap: 1.25, alignItems: 'stretch', textAlign: 'left' }}
               >
                 {/* Region pills */}
                 <Box sx={{ display: 'flex', flexDirection: 'column', gap: 0.625 }}>
@@ -198,8 +202,8 @@ export default function SessionCard({ session, isFirst = false, isLast = false, 
                 <Divider />
 
                 {topHypothesis ? (
-                  <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                    <Typography variant="body2" sx={{ fontWeight: 700, color: 'text.primary' }}>
+                  <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 1 }}>
+                    <Typography variant="body2" sx={{ fontWeight: 700, color: 'text.primary', minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
                       {topHypothesis.emotion}
                     </Typography>
                     <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
