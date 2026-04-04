@@ -88,8 +88,8 @@ export default function HistoryList({ sessions }: Props) {
           onClick={() => setShowFilters(v => !v)}
           sx={{
             color: showFilters ? 'primary.main' : 'text.disabled',
-            bgcolor: showFilters ? 'rgba(201,107,63,0.09)' : 'transparent',
-            border: showFilters ? '1px solid rgba(201,107,63,0.27)' : '1px solid transparent',
+            bgcolor: showFilters ? '#F0DDD8' : 'transparent',
+            border: showFilters ? '1px solid #D4A0A0' : '1px solid transparent',
             borderRadius: '10px',
           }}
         >
@@ -105,10 +105,11 @@ export default function HistoryList({ sessions }: Props) {
               label="Clear"
               onClick={() => setActiveFilter(null)}
               sx={{
-                fontWeight: 600, fontSize: 12,
-                bgcolor: 'text.primary', color: '#FFFFFF',
-                '&:hover': { bgcolor: '#3d4a28' },
+                fontWeight: 500, fontSize: 12,
+                bgcolor: '#2C1010', color: '#F0DDD8',
+                '&:hover': { bgcolor: '#3D1818' },
                 borderRadius: 999,
+                '& .MuiChip-label': { px: 1.5 },
               }}
             />
           )}

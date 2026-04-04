@@ -41,9 +41,9 @@ const REGIONS: RegionDef[] = [
 
 function regionStyle(selected: boolean): React.CSSProperties {
   return {
-    fill: selected ? 'rgba(201,107,63,0.33)' : 'rgba(201,107,63,0.08)',
-    stroke: selected ? '#C96B3F' : '#C8D4A8',
-    strokeWidth: selected ? 1.5 : 0.8,
+    fill: selected ? 'rgba(160,96,48,0.35)' : '#D4A0A0',
+    stroke: selected ? '#A06030' : 'rgba(156,79,79,0.3)',
+    strokeWidth: selected ? 1.5 : 0.5,
     cursor: 'pointer',
     transition: 'fill 300ms ease, stroke 300ms ease',
     outline: 'none',

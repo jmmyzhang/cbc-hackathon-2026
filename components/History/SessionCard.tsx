@@ -29,10 +29,8 @@ function MiniBoxes({ score }: { score: number }) {
         return (
           <Box key={i} sx={{
             width: 5, height: barH, borderRadius: '2px', flexShrink: 0,
-            ...(filled
-              ? { bgcolor: 'primary.main' }
-              : { bgcolor: '#EDF0E4', border: '1px solid', borderColor: 'divider' }
-            ),
+            bgcolor: filled ? '#D4904A' : '#F0DDD8',
+            border: filled ? 'none' : '1px solid #F0DDD8',
           }} />
         )
       })}
@@ -115,19 +113,19 @@ export default function SessionCard({ session, isFirst = false, isLast = false, 
       {/* Timeline dot + line */}
       <Box sx={{ width: 40, display: 'flex', flexDirection: 'column', alignItems: 'center', flexShrink: 0 }}>
         <Box sx={{ width: 2, flex: '0 0 22px', bgcolor: isFirst ? 'transparent' : 'divider' }} />
-        <Box sx={{ width: 12, height: 12, borderRadius: '50%', bgcolor: 'primary.main', flexShrink: 0 }} />
+        <Box sx={{ width: 12, height: 12, borderRadius: '50%', bgcolor: '#A06030', flexShrink: 0 }} />
         {!isLast && <Box sx={{ width: 2, flex: 1, bgcolor: 'divider', minHeight: 20 }} />}
       </Box>
 
       {/* Content */}
       <Box sx={{ flex: 1, pb: isLast ? 0 : 2.5, pl: 1.5 }}>
-        <Typography variant="caption" sx={{ display: 'block', fontWeight: 700, color: 'text.disabled', letterSpacing: '0.6px', mb: 1, mt: 0.5 }}>
+        <Typography variant="caption" sx={{ display: 'block', fontWeight: 400, color: 'text.disabled', letterSpacing: '0.6px', mb: 1, mt: 0.5 }}>
           {dayLabel} · {timeLabel}
         </Typography>
 
         {/* Swipe container */}
         <div
-          style={{ position: 'relative', overflow: 'hidden', borderRadius: 16 }}
+          style={{ position: 'relative', overflow: 'hidden', borderRadius: 12 }}
           onPointerDown={handlePointerDown}
           onPointerMove={handlePointerMove}
           onPointerUp={handlePointerUp}
@@ -136,15 +134,15 @@ export default function SessionCard({ session, isFirst = false, isLast = false, 
           {/* Delete button revealed behind card */}
           <div style={{
             position: 'absolute', right: 0, top: 0, bottom: 0, width: 72,
-            background: '#E53935', display: 'flex', alignItems: 'center',
-            justifyContent: 'center', borderRadius: 16,
+            background: '#A84040', display: 'flex', alignItems: 'center',
+            justifyContent: 'center', borderRadius: 12,
           }}>
             <button
               type="button"
               onClick={handleDeleteClick}
               style={{
-                background: 'none', border: 'none', color: '#FFFFFF',
-                fontSize: 13, fontWeight: 700, fontFamily: 'inherit',
+                background: 'none', border: 'none', color: '#FAF5F2',
+                fontSize: 13, fontWeight: 500, fontFamily: 'inherit',
                 cursor: 'pointer', width: '100%', height: '100%',
                 minHeight: 'unset', minWidth: 'unset',
               }}
@@ -179,9 +177,9 @@ export default function SessionCard({ session, isFirst = false, isLast = false, 
                           label={REGION_SHORT[r.regionId] ?? r.regionId}
                           size="small"
                           sx={{
-                            height: 22, fontSize: 11, fontWeight: 600,
-                            bgcolor: 'rgba(201,107,63,0.09)',
-                            color: 'primary.main',
+                            height: 22, fontSize: 11, fontWeight: 500,
+                            bgcolor: '#F0DDD8',
+                            color: '#A06030',
                             borderRadius: 999,
                             '& .MuiChip-label': { px: 1.125 },
                           }}
@@ -203,12 +201,12 @@ export default function SessionCard({ session, isFirst = false, isLast = false, 
 
                 {topHypothesis ? (
                   <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 1 }}>
-                    <Typography variant="body2" sx={{ fontWeight: 700, color: 'text.primary', minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                    <Typography variant="body2" sx={{ fontWeight: 500, color: 'text.primary', minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
                       {topHypothesis.emotion}
                     </Typography>
                     <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
                       <MiniBoxes score={topScore} />
-                      <Typography variant="caption" sx={{ fontWeight: 700, color: 'primary.main', minWidth: 28 }}>
+                      <Typography variant="caption" sx={{ fontWeight: 500, color: '#A06030', minWidth: 28 }}>
                         {topScore}/10
                       </Typography>
                     </Box>

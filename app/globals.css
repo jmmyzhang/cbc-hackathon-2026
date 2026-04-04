@@ -3,22 +3,23 @@
 @tailwind utilities;
 
 :root {
-  --color-primary: #C96B3F;
-  --color-bg: #EAE8DE;
-  --color-text: #253018;
-  --max-width: 430px;
+  /* Ember & Cream design tokens */
+  --color-ember:      #2C1010;
+  --color-terracotta: #5C2A2A;
+  --color-blush:      #9E4F4F;
+  --color-rose:       #D4A0A0;
+  --color-petal:      #F0DDD8;
+  --color-cream:      #FAF5F2;
 
-  /* Design system — olive + terracotta */
-  --olive-bg: #EAE8DE;
-  --olive-surface: #F5F3EC;
-  --terracotta: #C96B3F;
-  --text-dark: #253018;
-  --text-mid: #5E6E42;
-  --text-muted: #8A9A6E;
-  --body-fill: #C8D4A8;
-  --body-stroke: #A8B888;
-  --chip-bg: #E0E8CC;
-  --border-subtle: #C8D4A8;
+  --color-ochre:      #A06030;
+  --color-honey:      #D4904A;
+  --color-warm-tint:  #FAE8CC;
+  --color-sage:       #6E8A7A;
+  --color-alert:      #A84040;
+
+  --color-bg:    #FAF5F2;
+  --color-text:  #2C1010;
+  --max-width:   430px;
 }
 
 * {
@@ -26,7 +27,7 @@
 }
 
 html {
-  background-color: #e5e7eb; /* gray behind the centered container on desktop */
+  background-color: #E8E0DC; /* warm gray behind centered container on desktop */
 }
 
 @keyframes slideUp {
@@ -35,21 +36,20 @@ html {
 }
 
 body {
-  background-color: var(--color-bg);
-  color: var(--color-text);
-  font-family: var(--font-dm-sans), system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  background-color: var(--color-cream);
+  color: var(--color-ember);
+  font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
   max-width: var(--max-width);
   margin: 0 auto;
   min-height: 100dvh;
   position: relative;
-  /* iOS safe area support */
   padding-bottom: env(safe-area-inset-bottom);
 }
 
 /* Flood-fill animation when a body region is confirmed */
 @keyframes region-fill {
-  from { fill: rgba(201,107,63,0); }
-  to   { fill: rgba(201,107,63,0.33); }
+  from { fill: rgba(160, 96, 48, 0); }
+  to   { fill: rgba(160, 96, 48, 0.35); }
 }
 
 .region-selected {
@@ -76,19 +76,27 @@ body {
   }
 }
 
-/* Ensure minimum tap targets */
+/* Ensure minimum tap targets — min-width excluded to avoid breaking inline/icon elements */
 button, a, [role="button"] {
   min-height: 44px;
-  min-width: 44px;
 }
 
-/* Press feedback — instant lighten on press, quick restore on release */
+/* Prevent iOS Safari from auto-zooming on input focus (requires font-size >= 16px) */
+input, textarea, select {
+  font-size: 16px !important;
+}
+
+/* Press feedback — disabled elements get no feedback */
 button, a {
   transition: filter 150ms ease;
 }
-button:active, a:active {
+button:active:not(:disabled):not(.Mui-disabled), a:active {
   filter: brightness(0.82);
   transition: filter 0ms;
+}
+button:disabled, button.Mui-disabled {
+  pointer-events: none;
+  cursor: not-allowed;
 }
 
 /* Nav item ripple */

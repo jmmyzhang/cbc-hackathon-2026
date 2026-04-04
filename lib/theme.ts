@@ -3,41 +3,46 @@ import { createTheme } from '@mui/material/styles'
 const theme = createTheme({
   palette: {
     primary: {
-      main: '#C96B3F',
-      dark: '#A8552E',
-      contrastText: '#FFFFFF',
+      main: '#A06030',       // Ochre — selected chips, resonance, outlines
+      dark: '#7A4820',
+      contrastText: '#FAE8CC', // Warm Tint — text on ochre backgrounds
     },
     secondary: {
-      main: '#1D9E75',
-      dark: '#16785A',
+      main: '#6E8A7A',       // Sage
+      dark: '#55706A',
       contrastText: '#FFFFFF',
     },
     background: {
-      default: '#EAE8DE',
-      paper: '#F5F3EC',
+      default: '#FAF5F2',    // Cream
+      paper: '#FFFFFF',
     },
     text: {
-      primary: '#253018',
-      secondary: '#5E6E42',
-      disabled: '#8A9A6E',
+      primary: '#2C1010',    // Ember — headings, labels
+      secondary: '#9E4F4F',  // Blush — body copy, descriptions
+      disabled: '#D4A0A0',   // Rose — captions, muted text
     },
-    divider: '#C8D4A8',
+    divider: '#F0DDD8',      // Petal
     error: {
-      main: '#C0392B',
+      main: '#A84040',       // Alert — crisis/safety only
     },
   },
   typography: {
-    fontFamily: 'var(--font-dm-sans), system-ui, -apple-system, BlinkMacSystemFont, sans-serif',
+    fontFamily: 'system-ui, -apple-system, BlinkMacSystemFont, sans-serif',
     button: {
       textTransform: 'none',
-      fontWeight: 600,
+      fontWeight: 500,
     },
-    h1: { fontWeight: 700, color: '#253018' },
-    h2: { fontWeight: 700, color: '#253018' },
-    h3: { fontWeight: 600, color: '#253018' },
-    h4: { fontWeight: 600, color: '#253018' },
-    h5: { fontWeight: 600, color: '#253018' },
-    h6: { fontWeight: 600, color: '#253018' },
+    h1: { fontWeight: 500, color: '#2C1010', letterSpacing: '-0.02em', lineHeight: 1.2 },
+    h2: { fontWeight: 500, color: '#2C1010', letterSpacing: '-0.02em', lineHeight: 1.2 },
+    h3: { fontWeight: 500, color: '#2C1010' },
+    h4: { fontWeight: 500, color: '#2C1010' },
+    h5: { fontWeight: 500, color: '#2C1010', lineHeight: 1.4 },
+    h6: { fontWeight: 500, color: '#5C2A2A', lineHeight: 1.4 },
+    body1: { fontSize: 15, fontWeight: 400, color: '#9E4F4F', lineHeight: 1.6 },
+    body2: { fontSize: 15, fontWeight: 400, color: '#9E4F4F', lineHeight: 1.6 },
+    caption: { fontSize: 13, fontWeight: 400, color: '#D4A0A0', lineHeight: 1.5 },
+    subtitle1: { fontWeight: 500, color: '#2C1010' },
+    subtitle2: { fontWeight: 500, color: '#5C2A2A' },
   },
   shape: {
     borderRadius: 12,
@@ -46,8 +51,8 @@ const theme = createTheme({
     MuiCssBaseline: {
       styleOverrides: {
         body: {
-          backgroundColor: '#EAE8DE',
-          color: '#253018',
+          backgroundColor: '#FAF5F2',
+          color: '#2C1010',
           maxWidth: '430px',
           margin: '0 auto',
           minHeight: '100dvh',
@@ -59,16 +64,30 @@ const theme = createTheme({
     MuiButton: {
       styleOverrides: {
         root: {
-          borderRadius: 14,
+          borderRadius: 12,
           minHeight: 44,
-          fontSize: 16,
-          fontWeight: 700,
+          fontSize: 13,
+          fontWeight: 500,
           boxShadow: 'none',
           '&:hover': { boxShadow: 'none' },
           '&:active': { boxShadow: 'none' },
         },
+        // Primary CTA buttons: dark Ember background, Petal text
+        contained: {
+          backgroundColor: '#2C1010',
+          color: '#F0DDD8',
+          '&:hover': {
+            backgroundColor: '#3D1818',
+            boxShadow: 'none',
+          },
+          '&.Mui-disabled': {
+            backgroundColor: 'rgba(44,16,16,0.22)',
+            color: 'rgba(240,221,216,0.45)',
+          },
+        },
         sizeLarge: {
           height: 52,
+          fontSize: 15,
         },
       },
     },
@@ -79,16 +98,26 @@ const theme = createTheme({
             borderRadius: 12,
             backgroundColor: '#FFFFFF',
             '& fieldset': {
-              borderColor: '#C8D4A8',
-              borderWidth: 1.5,
+              borderColor: '#F0DDD8',
+              borderWidth: 1,
             },
             '&:hover fieldset': {
-              borderColor: '#C96B3F',
+              borderColor: '#D4A0A0',
+            },
+            '&.Mui-focused fieldset': {
+              borderColor: '#A06030',
+              borderWidth: 1.5,
             },
           },
           '& .MuiInputBase-input': {
-            fontSize: 16,
-            color: '#253018',
+            fontSize: 16, // must be ≥16px to prevent iOS Safari auto-zoom
+            color: '#2C1010',
+          },
+          '& .MuiInputLabel-root': {
+            color: '#D4A0A0',
+          },
+          '& .MuiInputLabel-root.Mui-focused': {
+            color: '#A06030',
           },
         },
       },
@@ -96,8 +125,11 @@ const theme = createTheme({
     MuiPaper: {
       styleOverrides: {
         root: {
-          backgroundColor: '#F5F3EC',
+          backgroundColor: '#FFFFFF',
           backgroundImage: 'none',
+        },
+        outlined: {
+          borderColor: '#F0DDD8',
         },
       },
     },
@@ -105,21 +137,20 @@ const theme = createTheme({
       styleOverrides: {
         root: {
           borderRadius: 999,
-          fontWeight: 600,
-          fontSize: 13,
-          height: 44,
-          paddingLeft: 4,
-          paddingRight: 4,
+          fontWeight: 400,
+          fontSize: 12,
+          height: 'auto',
+          padding: '5px 0',
         },
       },
     },
     MuiCard: {
       styleOverrides: {
         root: {
-          borderRadius: 16,
+          borderRadius: 12,
           boxShadow: 'none',
-          border: '1px solid #C8D4A8',
-          backgroundColor: '#F5F3EC',
+          border: '0.5px solid #F0DDD8',
+          backgroundColor: '#FFFFFF',
         },
       },
     },
@@ -133,7 +164,17 @@ const theme = createTheme({
     MuiDivider: {
       styleOverrides: {
         root: {
-          borderColor: '#C8D4A8',
+          borderColor: '#F0DDD8',
+        },
+      },
+    },
+    MuiCheckbox: {
+      styleOverrides: {
+        root: {
+          color: '#D4A0A0',
+          '&.Mui-checked': {
+            color: '#A06030',
+          },
         },
       },
     },

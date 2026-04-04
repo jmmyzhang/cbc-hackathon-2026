@@ -2,8 +2,14 @@
 
 import Box from '@mui/material/Box'
 import Link from '@mui/material/Link'
+import { usePathname } from 'next/navigation'
+
+const HIDDEN_ON = ['/login', '/callback']
 
 export default function SafetyBanner() {
+  const pathname = usePathname()
+  if (HIDDEN_ON.some(p => pathname.startsWith(p))) return null
+
   return (
     <Box
       component="div"
@@ -17,9 +23,7 @@ export default function SafetyBanner() {
         width: '100%',
         maxWidth: 430,
         zIndex: 50,
-        backgroundColor: 'background.paper',
-        borderBottom: '1px solid',
-        borderColor: 'divider',
+        backgroundColor: '#A84040',
         paddingTop: 'calc(env(safe-area-inset-top) + 8px)',
         paddingBottom: '8px',
         paddingLeft: '16px',
@@ -28,7 +32,7 @@ export default function SafetyBanner() {
         fontSize: 12,
         lineHeight: '20px',
         whiteSpace: 'nowrap',
-        color: 'text.secondary',
+        color: '#FAF5F2',
       }}
     >
       In crisis?{' '}
@@ -37,7 +41,7 @@ export default function SafetyBanner() {
         target="_blank"
         rel="noopener noreferrer"
         aria-label="Call or text 988 — 988 Suicide and Crisis Lifeline (opens in new tab)"
-        sx={{ color: 'primary.main', fontWeight: 600 }}
+        sx={{ color: '#FAE8CC', fontWeight: 600 }}
       >
         Call or text 988
       </Link>
@@ -47,7 +51,7 @@ export default function SafetyBanner() {
         target="_blank"
         rel="noopener noreferrer"
         aria-label="Text HOME to 741741 — Crisis Text Line (opens in new tab)"
-        sx={{ color: 'primary.main', fontWeight: 600 }}
+        sx={{ color: '#FAE8CC', fontWeight: 600 }}
       >
         Text HOME to 741741
       </Link>

@@ -14,7 +14,7 @@ const CONFIDENCE_LABEL: Record<ConfidenceLevel, string> = {
   low: 'Gentle match',
 }
 
-const CONFIDENCE_DEFAULT_SCORE: Record<ConfidenceLevel, number> = {
+export const CONFIDENCE_DEFAULT_SCORE: Record<ConfidenceLevel, number> = {
   high: 8,
   medium: 5,
   low: 3,
@@ -33,9 +33,8 @@ function BoxRating({ score, onChange }: { score: number; onChange: (n: number) =
           aria-pressed={i < score}
           sx={{
             width: 26, height: 20, borderRadius: '4px',
-            border: i < score ? 'none' : '1px solid',
-            borderColor: 'divider',
-            bgcolor: i < score ? 'primary.main' : '#EDF0E4',
+            border: i < score ? 'none' : '1px solid #F0DDD8',
+            bgcolor: i < score ? '#D4904A' : '#F0DDD8',  // Honey fill, Petal empty
             cursor: 'pointer',
             padding: 0,
             minHeight: 'unset',
@@ -54,49 +53,46 @@ interface Props {
   index: number
   score: number
   onScoreChange: (score: number) => void
+  isTop?: boolean
 }
 
-export default function HypothesisCard({ hypothesis, index, score, onScoreChange }: Props) {
+export default function HypothesisCard({ hypothesis, index, score, onScoreChange, isTop = false }: Props) {
   return (
-    <Card>
+    <Card sx={{ opacity: isTop ? 1 : 0.6, transition: 'opacity 200ms ease' }}>
       <CardContent sx={{ display: 'flex', flexDirection: 'column', gap: 1.5, p: 2, '&:last-child': { pb: 2 } }}>
         {/* Header row */}
         <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-          <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.25 }}>
-            <Box sx={{
-              width: 36, height: 36, borderRadius: '10px',
-              bgcolor: 'rgba(201,107,63,0.09)',
-              display: 'flex', alignItems: 'center', justifyContent: 'center',
-              fontSize: 16,
-            }}>
-              {['🫁', '💫', '🌊', '⚡', '🌿'][index % 5]}
-            </Box>
-            <Typography variant="subtitle1" sx={{ fontWeight: 700 }}>
-              {hypothesis.emotion}
-            </Typography>
-          </Box>
+          <Typography sx={{ fontSize: 15, fontWeight: 500, color: '#2C1010' }}>
+            {hypothesis.emotion}
+          </Typography>
           <Chip
             label={CONFIDENCE_LABEL[hypothesis.confidence]}
             size="small"
             sx={{
-              fontSize: 11, fontWeight: 600, height: 26,
-              bgcolor: 'rgba(201,107,63,0.09)',
-              color: 'primary.main',
+              fontSize: 11, fontWeight: 400, height: 24,
+              bgcolor: '#F0DDD8',
+              color: '#9E4F4F',
               borderRadius: 999,
+              '& .MuiChip-label': { px: 1.25 },
             }}
           />
         </Box>
 
-        <Typography variant="body2" sx={{ color: 'text.secondary', lineHeight: 1.5 }}>
+        <Typography sx={{ fontSize: 12, color: '#9E4F4F', lineHeight: 1.5 }}>
           {hypothesis.explanation}
         </Typography>
 
         <Divider />
 
         <Box>
-          <Typography variant="caption" sx={{ display: 'block', fontWeight: 700, color: 'text.disabled', letterSpacing: '0.8px', textTransform: 'uppercase', mb: 1.25 }}>
-            How much does this resonate? — {score}/10
-          </Typography>
+          <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', mb: 1.25 }}>
+            <Typography sx={{ fontSize: 11, color: '#D4A0A0', fontWeight: 400, textTransform: 'uppercase', letterSpacing: '0.6px' }}>
+              How much does this resonate?
+            </Typography>
+            <Typography sx={{ fontSize: 12, fontWeight: 500, color: '#A06030' }}>
+              {score}/10
+            </Typography>
+          </Box>
           <BoxRating score={score} onChange={onScoreChange} />
         </Box>
       </CardContent>

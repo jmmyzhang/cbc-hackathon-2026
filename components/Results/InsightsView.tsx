@@ -135,7 +135,7 @@ export default function InsightsView({
                 </Box>
             )}
 
-            <Typography variant="h5" sx={{ fontWeight: 700, mb: 0.5 }}>
+            <Typography variant="h5" sx={{ fontWeight: 500, mb: 0.5 }}>
                 Your insights
             </Typography>
 
@@ -184,9 +184,9 @@ export default function InsightsView({
                                     sx={{
                                         height: 24,
                                         fontSize: 11,
-                                        fontWeight: 700,
-                                        bgcolor: "rgba(201,107,63,0.09)",
-                                        color: "primary.main",
+                                        fontWeight: 500,
+                                        bgcolor: "#F0DDD8",
+                                        color: "#A06030",
                                         borderRadius: 999,
                                         "& .MuiChip-label": { px: 1.25 },
                                         flexShrink: 0,
@@ -217,7 +217,8 @@ export default function InsightsView({
                     py: 1.25,
                     mb: 2.5,
                     borderRadius: 2.5,
-                    bgcolor: "background.paper",
+                    bgcolor: "#FAF5F2",
+                    borderColor: "#F0DDD8",
                 }}
             >
                 <svg
@@ -225,7 +226,7 @@ export default function InsightsView({
                     height="14"
                     viewBox="0 0 24 24"
                     fill="none"
-                    stroke="#C96B3F"
+                    stroke="#A06030"
                     strokeWidth="2"
                     strokeLinecap="round"
                     strokeLinejoin="round"
@@ -234,7 +235,7 @@ export default function InsightsView({
                 </svg>
                 <Typography
                     variant="body2"
-                    sx={{ fontWeight: 500, color: "primary.main" }}
+                    sx={{ fontWeight: 500, color: "#A06030" }}
                 >
                     Analyzed {regionCount} body region
                     {regionCount !== 1 ? "s" : ""}
@@ -271,6 +272,7 @@ export default function InsightsView({
                                     [h.emotion]: s,
                                 }))
                             }
+                            isTop={i === 0}
                         />
                     ))}
             </Box>
@@ -294,7 +296,7 @@ export default function InsightsView({
                                     variant="caption"
                                     sx={{
                                         display: "block",
-                                        fontWeight: 700,
+                                        fontWeight: 400,
                                         color: "text.disabled",
                                         textTransform: "uppercase",
                                         letterSpacing: "0.6px",
@@ -322,7 +324,7 @@ export default function InsightsView({
                                     variant="caption"
                                     sx={{
                                         display: "block",
-                                        fontWeight: 700,
+                                        fontWeight: 400,
                                         color: "text.disabled",
                                         textTransform: "uppercase",
                                         letterSpacing: "0.6px",
@@ -350,7 +352,7 @@ export default function InsightsView({
                                             <Typography
                                                 component="span"
                                                 sx={{
-                                                    color: "primary.main",
+                                                    color: "#A06030",
                                                     fontSize: 14,
                                                     lineHeight: "1.5",
                                                     flexShrink: 0,
@@ -380,7 +382,7 @@ export default function InsightsView({
                                     variant="caption"
                                     sx={{
                                         display: "block",
-                                        fontWeight: 700,
+                                        fontWeight: 400,
                                         color: "text.disabled",
                                         textTransform: "uppercase",
                                         letterSpacing: "0.6px",
@@ -409,7 +411,7 @@ export default function InsightsView({
                                                 <Typography
                                                     component="span"
                                                     sx={{
-                                                        color: "primary.main",
+                                                        color: "#A06030",
                                                         fontSize: 14,
                                                         lineHeight: "1.5",
                                                         flexShrink: 0,
@@ -444,14 +446,15 @@ export default function InsightsView({
                         mt: 3,
                         p: 2,
                         borderRadius: 3,
-                        bgcolor: "background.default",
+                        bgcolor: "#FAF5F2",
+                        borderColor: "#F0DDD8",
                     }}
                 >
                     <Typography
                         variant="caption"
                         sx={{
                             display: "block",
-                            fontWeight: 700,
+                            fontWeight: 400,
                             color: "text.disabled",
                             letterSpacing: "0.8px",
                             textTransform: "uppercase",
