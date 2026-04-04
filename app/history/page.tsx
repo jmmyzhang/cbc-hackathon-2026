@@ -18,6 +18,18 @@ export default async function HistoryPage() {
 
   const list = sessions ?? []
 
+  let patternInsight: string | null = null
+  if (list.length >= 5) {
+    const { data: pattern } = await supabase
+      .from('patterns')
+      .select('insight')
+      .eq('user_id', user.id)
+      .order('generated_at', { ascending: false })
+      .limit(1)
+      .single()
+    patternInsight = pattern?.insight ?? null
+  }
+
   if (list.length === 0) {
     return (
       <Box sx={{ px: 2.5, pt: 0.5, pb: 2.5 }}>
@@ -48,7 +60,7 @@ export default async function HistoryPage() {
 
   return (
     <Box sx={{ px: 2.5, pt: 0.5, pb: 2.5 }}>
-      <HistoryList sessions={list} />
+      <HistoryList sessions={list} patternInsight={patternInsight} />
     </Box>
   )
 }
