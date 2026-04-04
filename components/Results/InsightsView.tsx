@@ -1,14 +1,21 @@
 'use client'
 
 import Link from 'next/link'
-import { ClaudeAnalysisResponse, SensationMap } from '@/lib/types'
+import { useEffect, useRef, useState } from 'react'
+import { ClaudeAnalysisResponse, SensationMap, UserConfirmations } from '@/lib/types'
 import HypothesisCard from './HypothesisCard'
+
+const CONFIDENCE_DEFAULT_SCORE: Record<string, number> = {
+  high: 8, medium: 5, low: 3,
+}
 
 interface Props {
   claudeResponse: ClaudeAnalysisResponse
   sensationMap?: SensationMap
   backHref?: string
   backLabel?: string
+  sessionId?: string
+  initialConfirmations?: UserConfirmations
 }
 
 const REGION_SHORT: Record<string, string> = {
@@ -21,8 +28,36 @@ const REGION_SHORT: Record<string, string> = {
   'left-foot': 'L. Foot', 'right-foot': 'R. Foot',
 }
 
-export default function InsightsView({ claudeResponse, sensationMap, backHref, backLabel }: Props) {
+export default function InsightsView({ claudeResponse, sensationMap, backHref, backLabel, sessionId, initialConfirmations }: Props) {
   const regionCount = sensationMap?.regions.length ?? 0
+
+  const [confirmations, setConfirmations] = useState<UserConfirmations>(() => {
+    if (initialConfirmations && Object.keys(initialConfirmations).length > 0) {
+      return initialConfirmations
+    }
+    // Seed with confidence-based defaults
+    return Object.fromEntries(
+      claudeResponse.hypotheses.map(h => [h.emotion, CONFIDENCE_DEFAULT_SCORE[h.confidence] ?? 5])
+    )
+  })
+
+  // Debounced save — fires 800ms after last score change
+  const saveTimer = useRef<ReturnType<typeof setTimeout> | null>(null)
+  const isFirstRender = useRef(true)
+
+  useEffect(() => {
+    if (isFirstRender.current) { isFirstRender.current = false; return }
+    if (!sessionId) return
+    if (saveTimer.current) clearTimeout(saveTimer.current)
+    saveTimer.current = setTimeout(() => {
+      fetch(`/api/sessions/${sessionId}/confirmations`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ confirmations }),
+      })
+    }, 800)
+    return () => { if (saveTimer.current) clearTimeout(saveTimer.current) }
+  }, [confirmations, sessionId])
 
   return (
     <div style={{ padding: '4px 20px 32px' }}>
@@ -71,7 +106,13 @@ export default function InsightsView({ claudeResponse, sensationMap, backHref, b
       {/* Hypothesis cards */}
       <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
         {claudeResponse.hypotheses.map((h, i) => (
-          <HypothesisCard key={i} hypothesis={h} index={i} />
+          <HypothesisCard
+            key={i}
+            hypothesis={h}
+            index={i}
+            score={confirmations[h.emotion] ?? CONFIDENCE_DEFAULT_SCORE[h.confidence] ?? 5}
+            onScoreChange={(s) => setConfirmations(prev => ({ ...prev, [h.emotion]: s }))}
+          />
         ))}
       </div>
 

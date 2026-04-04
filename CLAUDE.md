@@ -3,20 +3,24 @@
 ## Project
 
 Mobile-first PWA for neurodivergent individuals (ADHD, autism) with alexithymia.
-Users tap body regions → select sensation descriptors → Claude AI suggests emotional hypotheses.
+Users tap body regions → select sensation descriptors → Claude AI suggests emotional hypotheses with a 1–10 resonance rating system.
 
 ## Current Status
 
-**Phase 1 ✅ complete. Starting Phase 2.**
+**Phases 1, 2, 3 ✅ complete. Starting Phase 4.**
 
-The foundation is fully scaffolded and running. Next task: build the interactive SVG body map and descriptor panel. See **Phase 2** below for exact specs.
+- Auth (magic link), middleware, Supabase client/server — done
+- Interactive SVG body map (front + back view), descriptor panel — done
+- Claude integration, safety check, analyze API route, Supabase session save — done
+- Insights page, History timeline (newest first, Supabase-backed) — done
+- Pattern analysis, profile polish — Phase 4
 
 ## Stack
 
 | Layer | Tool |
 |-------|------|
 | Framework | Next.js 14.2.30, App Router |
-| Styling | Tailwind CSS |
+| Styling | Tailwind CSS + inline styles |
 | Database + Auth | Supabase (Postgres + Supabase Auth) |
 | AI | Anthropic SDK — `claude-sonnet-4-6`, temperature 0 |
 | Deployment | Vercel |
@@ -24,228 +28,192 @@ The foundation is fully scaffolded and running. Next task: build the interactive
 
 ## Environment Variables
 
-Required in `.env.local` (never commit — get the file from a teammate):
+Required in `.env.local` (never commit):
 
 ```
-NEXT_PUBLIC_SUPABASE_URL=        # Supabase project URL
-NEXT_PUBLIC_SUPABASE_ANON_KEY=   # Safe for browser
-SUPABASE_SERVICE_ROLE_KEY=       # Server/API routes ONLY — never expose to client
-ANTHROPIC_API_KEY=               # Server/API routes ONLY — never expose to client
+NEXT_PUBLIC_SUPABASE_URL=
+NEXT_PUBLIC_SUPABASE_ANON_KEY=
+SUPABASE_SERVICE_ROLE_KEY=      # server/API routes ONLY
+ANTHROPIC_API_KEY=              # server/API routes ONLY
 ```
 
-**Supabase project:** `mghxgcbvylmgvwzqlquj` (find keys at supabase.com → project settings → API)
+**Supabase project:** `mghxgcbvylmgvwzqlquj`
 
-**DB migration:** Already applied. Do NOT re-run `001_initial.sql` on the shared project.
+**Supabase redirect URLs** (must be added in dashboard → Auth → URL Configuration):
+- `http://localhost:3000/callback`
+- `https://<your-vercel-domain>/callback`
+
+**DB migration:** Already applied. Do NOT re-run `001_initial.sql`.
 
 ## Critical Rules
 
 1. **`ANTHROPIC_API_KEY` is server-only.** All Claude calls go through `/api/` routes.
-2. **`SUPABASE_SERVICE_ROLE_KEY` is server-only.** Never use it client-side.
-3. **Crisis check first.** `lib/safety.ts` must run BEFORE every Claude call. No exceptions.
-4. **Claude at temperature 0** for the analyze endpoint (consistent hypotheses).
-5. **Validate Claude JSON** before storing or displaying — malformed response must show a graceful error, not crash.
+2. **`SUPABASE_SERVICE_ROLE_KEY` is server-only.** Never use client-side.
+3. **Crisis check first.** `lib/safety.ts` runs BEFORE every Claude call. No exceptions.
+4. **Claude at temperature 0** for the analyze endpoint.
+5. **Validate Claude JSON** before storing — malformed response must show graceful error.
 6. **RLS enforced** — users only read/write their own data.
-7. **No medical/therapy claims** — onboarding disclaimer is required.
+7. **No medical/therapy claims** — onboarding disclaimer on login page is required.
+
+## Design Tokens
+
+```
+Primary accent:   #C96B3F  (terracotta — buttons, selected states, active nav)
+Background:       #E8EDD6  (light olive)
+Surface:          #F3F6E9  (slightly lighter olive)
+Cards:            #FFFFFF
+Text dark:        #253018
+Text mid:         #5E6E42
+Text muted:       #8A9A6E
+Body fill:        #C8D4A8  (unselected region)
+Body stroke:      #A8B888
+Body selected:    rgba(201,107,63,0.33) fill + #C96B3F stroke
+Chip unselected:  #E0E8CC
+Border:           #C8D4A8
+Radius card:      12px
+Radius sheet:     20px
+Radius chip:      999px
+Font:             system-ui, -apple-system
+Max width:        430px
+Min tap target:   44×44px
+```
 
 ## File Structure
 
 ```
 app/
-  layout.tsx                  # Root layout, PWA meta tags, SafetyBanner + BottomNav
-  page.tsx                    # Redirect: authed→/map, else→/login
-  (auth)/login/page.tsx       # Magic link login — DONE
-  (auth)/callback/route.ts    # Supabase auth callback — DONE
-  map/page.tsx                # Body map screen (protected) — stub, Phase 2
-  results/[sessionId]/page.tsx  # stub, Phase 4
-  history/page.tsx              # stub, Phase 4
-  profile/page.tsx              # sign-out — DONE
+  layout.tsx                      # Root layout — SafetyBanner + BottomNav (4 tabs)
+  page.tsx                        # Redirect: authed→/map, else→/login
+  (auth)/login/page.tsx           # Magic link login — DONE
+  (auth)/callback/route.ts        # Supabase auth callback — DONE (route = /callback)
+  map/page.tsx                    # Body map screen — DONE (Phase 2+3)
+  insights/page.tsx               # Redirects to /insights/[latest sessionId] — DONE
+  insights/[sessionId]/page.tsx   # Session insights with back button — DONE
+  history/page.tsx                # Timeline, newest first, Supabase-backed — DONE
+  profile/page.tsx                # Sign-out — DONE
   api/
-    analyze/route.ts          # POST: sensation map → Claude → Supabase — stub, Phase 3
-    pattern/route.ts          # POST: pattern analysis — stub, stretch
+    analyze/route.ts              # POST: safety → Claude → Supabase → {sessionId} — DONE
+    pattern/route.ts              # POST: pattern analysis — Phase 4
+
 components/
   BodyMap/
-    BodySilhouette.tsx        # Interactive SVG — Phase 2
-    RegionOverlay.tsx         # Phase 2
-    BodyMap.tsx               # Phase 2
+    BodySilhouette.tsx    # SVG front+back body map, Set<BodyRegion> selection
+    BodyMap.tsx           # Holds selectedRegions + descriptors state, renders both views
   Descriptors/
-    DescriptorPanel.tsx       # Bottom sheet (quality/intensity/movement) — Phase 2
-    DescriptorChip.tsx        # Phase 2
+    DescriptorPanel.tsx   # Controlled bottom sheet (receives state from BodyMap)
+    DescriptorChip.tsx    # Pill chip, selected/unselected
   Results/
-    HypothesisCard.tsx        # Phase 4
-    ResultsPanel.tsx          # Phase 4
+    InsightsView.tsx      # Shared insights display (used by both insights pages)
+    HypothesisCard.tsx    # Card with BoxRating 1–10 interactive boxes
   History/
-    SessionCard.tsx           # Phase 4
-    PatternInsight.tsx        # Stretch
+    SessionCard.tsx       # Timeline entry — dot+line, region pills, mini boxes, links to /insights/[id]
   shared/
-    BottomNav.tsx             # DONE
-    SafetyBanner.tsx          # DONE
-    LoadingSpinner.tsx        # DONE
+    BottomNav.tsx         # Pill-style 4-tab nav: Map, Insights, History, Profile
+    SafetyBanner.tsx      # DONE
+    LoadingSpinner.tsx    # DONE
+
 lib/
-  supabase/client.ts          # DONE
-  supabase/server.ts          # DONE (includes createServiceClient)
+  supabase/client.ts      # Browser Supabase client
+  supabase/server.ts      # Server Supabase client + service client
   claude/
-    analyze.ts                # Phase 3
-    pattern.ts                # Stretch
-    prompts.ts                # Phase 3
-  safety.ts                   # Phase 3
-  types.ts                    # DONE — all shared types
-middleware.ts                 # DONE — auth guards /map, /results, /history
-supabase/migrations/
-  001_initial.sql             # DONE + applied
+    analyze.ts            # Claude API call + JSON validation — DONE
+    prompts.ts            # System prompt + buildUserMessage() — DONE
+    pattern.ts            # Pattern analysis — Phase 4
+  safety.ts               # Crisis keyword detection — DONE
+  types.ts                # All shared types
+
+middleware.ts             # Auth guards /map, /insights, /results, /history
 ```
 
-## Design Tokens
+## Key Component Contracts
 
+### BodySilhouette
+```ts
+Props: { view: 'front' | 'back', selectedRegions: Set<BodyRegion>, onToggle: (r: BodyRegion) => void }
 ```
-Primary teal:   #1D9E75
-Background:     #FAFAF9
-Text:           #1C1C1A
-Border subtle:  rgba(0,0,0,0.10)
-Radius card:    12px
-Radius sheet:   20px
-Radius chip:    999px
-Font:           system-ui, -apple-system
-Max width:      430px (centered on desktop)
-Min tap target: 44×44px
+- SVG viewBox `0 0 120 298`, uses `<path>` and `<ellipse>` elements
+- Handles front/back mirroring (left-shoulder↔right-shoulder, chest↔upper-back, etc.)
+- `onPointerDown` + keyboard (`Enter`/`Space`) for accessibility
+
+### BodyMap
+- Owns `selectedRegions: Set<BodyRegion>`, `descriptors: Map<BodyRegion, RegionDescriptors>`, `note: string`
+- Renders two `BodySilhouette` views side-by-side (Front / Back)
+- Passes controlled state down to `DescriptorPanel`
+
+### DescriptorPanel
+```ts
+Props: { selectedRegions: Set<BodyRegion>, descriptors: Map<BodyRegion, RegionDescriptors>,
+         onDescriptorChange, note, onNoteChange, onSubmit }
 ```
+- Fixed bottom sheet, slides up via CSS transform when `selectedRegions.size > 0`
+- Shows all selected regions with their own quality/intensity/movement chip rows
+- Analyze button disabled until at least one descriptor is selected
 
-## Body Regions (SVG IDs)
+### HypothesisCard
+- Local `score` state (1–10), defaults from `confidence` level (high→8, medium→5, low→3)
+- Interactive `BoxRating`: 10 clickable boxes, filled = terracotta
 
-`head`, `neck`, `chest`, `left-shoulder`, `right-shoulder`, `left-arm`, `right-arm`,
-`stomach`, `left-hand`, `right-hand`, `upper-back`, `hips`, `left-leg`, `right-leg`,
-`left-foot`, `right-foot`
+### InsightsView
+```ts
+Props: { claudeResponse, sensationMap?, backHref?, backLabel? }
+```
+- Used by both `/insights/page.tsx` (no back button) and `/insights/[sessionId]/page.tsx` (back → /history)
+
+### SessionCard
+```ts
+Props: { session: Session, isFirst?: boolean, isLast?: boolean }
+```
+- `isFirst` hides the connector line above the top dot
+- `isLast` hides the connector line below the bottom dot
+- Entire card is a `<Link href="/insights/[session.id]">`
+
+## Navigation
+
+4-tab pill nav (BottomNav): **Map → Insights → History → Profile**
+
+- `/insights` is a server component that redirects to `/insights/[latest-session-id]`
+- Switching tabs and returning to Insights always shows the latest analysis
+- New analyses create a new Supabase session → new permanent URL
 
 ## DB Schema
 
 - **sessions**: `id`, `user_id`, `created_at`, `sensation_map JSONB`, `claude_response JSONB`, `user_confirmations JSONB`
 - **patterns**: `id`, `user_id`, `generated_at`, `insight TEXT`, `sessions_referenced UUID[]`
-- Both tables have RLS: users see only their own rows.
-- Indexes on `(user_id, created_at DESC)` and `(user_id, generated_at DESC)`.
+- RLS: users see only their own rows
+- Indexes on `(user_id, created_at DESC)` and `(user_id, generated_at DESC)`
 
----
-
-## Phase 2 — Body Map (next up)
-
-Build the interactive body map and descriptor panel. When complete, `/map` should be a fully functional UI (no API yet — just local state and submit button).
-
-### Components to build
-
-#### `components/BodyMap/BodySilhouette.tsx`
-
-Interactive SVG body silhouette. Key requirements:
-
-- `viewBox="0 0 200 400"` — tall/narrow for mobile
-- Gender-neutral front-facing human outline
-- Named `<path>` or `<rect>` regions with IDs matching `BodyRegion` type in `lib/types.ts`
-- **Region states:**
-  - Default: transparent fill, no border
-  - Hover/focus: `rgba(29,158,117,0.08)` fill, subtle teal border
-  - Selected: `rgba(29,158,117,0.30)` fill, `#1D9E75` border + `region-pulse` CSS class
-- Multiple regions selectable simultaneously; tap again to deselect
-- `region-pulse` animation is defined in `globals.css` (opacity only, respects `prefers-reduced-motion`)
-- Use `onPointerDown` not `onClick` for touch+mouse compatibility
-- Props: `onRegionsChange: (regions: BodyRegion[]) => void`
-- Each region `<path>` needs `aria-label="[Region name] — tap to select"` and `role="button"` and `tabIndex={0}`
-
-#### `components/BodyMap/RegionOverlay.tsx`
-
-Thin wrapper that renders the highlight state on top of the silhouette. May be merged into BodySilhouette if it's cleaner — use your judgement.
-
-#### `components/BodyMap/BodyMap.tsx`
-
-Orchestrator. Holds `selectedRegions` state, renders `BodySilhouette` + `DescriptorPanel`, exposes `onSubmit: (map: SensationMap) => void` prop.
-
-#### `components/Descriptors/DescriptorChip.tsx`
-
-Selectable chip. Props: `label`, `selected`, `onToggle`.
-
-- Unselected: light gray fill (`rgba(0,0,0,0.06)`), gray border
-- Selected: `#1D9E75` fill, white text
-- Min 44×44px tap target
-- `aria-pressed` attribute reflects selected state
-
-#### `components/Descriptors/DescriptorPanel.tsx`
-
-Bottom sheet that appears when ≥1 region is selected.
-
-- Slides up from bottom (CSS transform transition, 300ms ease)
-- For each selected region, shows 3 chip groups: **Quality**, **Intensity**, **Movement**
-- Descriptor options are in `DESCRIPTOR_OPTIONS` from `lib/types.ts`
-- One chip selectable per category per region
-- Stores state as `RegionDescriptors[]` (type in `lib/types.ts`)
-- Has a **"Analyze" / submit button** at the bottom (calls `onSubmit`)
-- Optional free-text note input (single line, placeholder: "Anything else you notice?")
-  - Note: this field will be checked for crisis keywords in Phase 3
-
-### Wiring in `/app/map/page.tsx`
-
-Replace the stub with:
-```tsx
-'use client'
-// local state: SensationMap
-// render: <BodyMap onSubmit={handleSubmit} />
-// on submit: show LoadingSpinner, POST to /api/analyze (Phase 3 — for now just console.log)
-```
-
-### SVG region layout guide (approximate coordinates in 200×400 viewBox)
+## Analyze Flow (Phase 3 — complete)
 
 ```
-head:           ellipse ~cx=100 cy=40 rx=30 ry=35
-neck:           rect ~x=88 y=72 w=24 h=20
-chest:          rect ~x=65 y=92 w=70 h=60
-left-shoulder:  rect ~x=32 y=92 w=35 h=35
-right-shoulder: rect ~x=133 y=92 w=35 h=35
-left-arm:       rect ~x=30 y=127 w=32 h=70
-right-arm:      rect ~x=138 y=127 w=32 h=70
-left-hand:      rect ~x=26 y=197 w=36 h=30
-right-hand:     rect ~x=138 y=197 w=36 h=30
-stomach:        rect ~x=65 y=152 w=70 h=50
-upper-back:     (label only — shown as a subtle "back" indicator or second silhouette)
-hips:           rect ~x=62 y=202 w=76 h=35
-left-leg:       rect ~x=62 y=237 w=34 h=90
-right-leg:      rect ~x=104 y=237 w=34 h=90
-left-foot:      rect ~x=55 y=327 w=40 h=24
-right-foot:     rect ~x=105 y=327 w=40 h=24
+POST /api/analyze
+  ↓ auth check
+  ↓ lib/safety.ts — crisis keywords → return CrisisResponse immediately
+  ↓ lib/claude/analyze.ts — claude-sonnet-4-6, temp 0
+  ↓ validateResponse() — malformed JSON throws, returns graceful error
+  ↓ supabase.from('sessions').insert(...)
+  ↓ return { sessionId, claudeResponse }
 ```
 
-These are guides, not exact constraints. Adjust for visual clarity.
+`map/page.tsx` receives `sessionId` → `router.push('/insights/${sessionId}')`
 
 ---
 
-## Phase 3 — Claude Integration (after Phase 2)
+## Phase 4 — Pattern Analysis + Polish
 
-1. `lib/safety.ts` — crisis keyword detection (see product spec)
-2. `lib/claude/prompts.ts` — system prompt (see product spec)
-3. `lib/claude/analyze.ts` — Claude API call with structured JSON output
-4. `app/api/analyze/route.ts` — full impl: safety → Claude → Supabase save → return `{ sessionId, claudeResponse }`
-5. Wire `/map/page.tsx` submit → API → redirect to `/results/[sessionId]`
-
----
-
-## Phase 4 — Results + History
-
-1. `components/Results/HypothesisCard.tsx` — confirm/dismiss UI per hypothesis
-2. `components/Results/ResultsPanel.tsx` — container
-3. `app/results/[sessionId]/page.tsx` — fetch session from Supabase, render panel
-4. `components/History/SessionCard.tsx` — summary card
-5. `app/history/page.tsx` — list of past sessions
-
----
-
-## Phase 5 — Polish + Deploy
-
-1. Loading states everywhere Claude is thinking (dim body map + spinner)
-2. Error boundaries / graceful fallbacks
-3. Test on real mobile device (iOS Safari + Android Chrome)
-4. Deploy to Vercel: `vercel --prod`, add env vars in Vercel dashboard
-
----
+1. `app/api/pattern/route.ts` — analyze multiple sessions for recurring patterns
+2. `lib/claude/pattern.ts` — pattern prompt + Claude call
+3. `components/History/PatternInsight.tsx` — pattern card shown above timeline
+4. Profile page improvements (stats, sign-out, account)
+5. `user_confirmations` write-back — save box rating scores to Supabase
+6. Loading states everywhere Claude is thinking
+7. Error boundaries / graceful fallbacks
+8. Test on real mobile (iOS Safari + Android Chrome)
+9. Deploy: `vercel --prod`, add env vars in Vercel dashboard
 
 ## Running Locally
 
 ```bash
-git clone <repo>
 npm install
-# Get .env.local from a teammate (contains Supabase + Anthropic keys)
-npm run dev       # http://localhost:3000
+# Ensure .env.local has all 4 keys
+npm run dev   # http://localhost:3000
 ```

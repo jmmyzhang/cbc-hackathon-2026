@@ -1,6 +1,5 @@
 'use client'
 
-import { useState } from 'react'
 import { ClaudeHypothesis, ConfidenceLevel } from '@/lib/types'
 
 const CONFIDENCE_LABEL: Record<ConfidenceLevel, string> = {
@@ -47,10 +46,11 @@ function BoxRating({ score, onChange }: { score: number; onChange: (n: number) =
 interface Props {
   hypothesis: ClaudeHypothesis
   index: number
+  score: number
+  onScoreChange: (score: number) => void
 }
 
-export default function HypothesisCard({ hypothesis, index }: Props) {
-  const [score, setScore] = useState(CONFIDENCE_DEFAULT_SCORE[hypothesis.confidence])
+export default function HypothesisCard({ hypothesis, index, score, onScoreChange }: Props) {
 
   return (
     <div
@@ -107,7 +107,7 @@ export default function HypothesisCard({ hypothesis, index }: Props) {
         <p style={{ fontSize: 10, fontWeight: 700, color: '#8A9A6E', letterSpacing: '0.8px', textTransform: 'uppercase', marginBottom: 10 }}>
           How much does this resonate? — {score}/10
         </p>
-        <BoxRating score={score} onChange={setScore} />
+        <BoxRating score={score} onChange={onScoreChange} />
       </div>
     </div>
   )

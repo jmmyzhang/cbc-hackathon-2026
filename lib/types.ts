@@ -68,10 +68,9 @@ export type ClaudeAnalysisResponse = {
   medical_note: string | null
 }
 
-// Hypothesis confirmation state (stored in user_confirmations JSONB)
-export type HypothesisConfirmation = 'confirmed' | 'dismissed' | 'pending'
-
-export type UserConfirmations = Record<number, HypothesisConfirmation>
+// Resonance scores per emotion (stored in user_confirmations JSONB)
+// e.g. { "Anxiety": 7, "Excitement": 3 }
+export type UserConfirmations = Record<string, number>
 
 // DB row types
 export type Session = {

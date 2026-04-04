@@ -28,10 +28,11 @@ function MiniBoxes({ score }: { score: number }) {
 
 interface Props {
   session: Session
+  isFirst?: boolean
   isLast?: boolean
 }
 
-export default function SessionCard({ session, isLast = false }: Props) {
+export default function SessionCard({ session, isFirst = false, isLast = false }: Props) {
   const date = new Date(session.created_at)
   const now = new Date()
   const yesterday = new Date(now)
@@ -54,8 +55,10 @@ export default function SessionCard({ session, isLast = false }: Props) {
     <div style={{ display: 'flex', gap: 0 }}>
       {/* Timeline line + dot */}
       <div style={{ width: 40, display: 'flex', flexDirection: 'column', alignItems: 'center', flexShrink: 0 }}>
-        <div style={{ width: 2, flex: '0 0 22px', background: '#C8D4A8' }} />
+        {/* Line above dot — hidden for the first (newest) node */}
+        <div style={{ width: 2, flex: '0 0 22px', background: isFirst ? 'transparent' : '#C8D4A8' }} />
         <div style={{ width: 12, height: 12, borderRadius: '50%', background: '#C96B3F', flexShrink: 0 }} />
+        {/* Line below dot — hidden for the last (oldest) node */}
         {!isLast && <div style={{ width: 2, flex: 1, background: '#C8D4A8', minHeight: 20 }} />}
       </div>
 

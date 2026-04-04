@@ -24,6 +24,8 @@ export default async function SessionInsightsPage({ params }: Props) {
       sensationMap={session.sensation_map}
       backHref="/history"
       backLabel="History"
+      sessionId={sessionId}
+      initialConfirmations={session.user_confirmations}
     />
   )
 }
