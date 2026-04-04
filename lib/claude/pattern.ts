@@ -34,13 +34,22 @@ Response schema:
   "session_ids": ["string (IDs of sessions that support this pattern)"]
 }`
 
+function toArr(v: unknown): string[] {
+  if (Array.isArray(v)) return v.map(String)
+  if (typeof v === 'string' && v) return [v]
+  return []
+}
+
 function buildPatternMessage(sessions: Session[]): string {
   const entries = sessions.map((s, i) => {
     const regions = s.sensation_map.regions.map(r => {
+      const q = toArr(r.quality)
+      const int = toArr(r.intensity)
+      const m = toArr(r.movement)
       const parts = [
-        r.quality?.length && `quality: ${r.quality.join(', ')}`,
-        r.intensity?.length && `intensity: ${r.intensity.join(', ')}`,
-        r.movement?.length && `movement: ${r.movement.join(', ')}`,
+        q.length && `quality: ${q.join(', ')}`,
+        int.length && `intensity: ${int.join(', ')}`,
+        m.length && `movement: ${m.join(', ')}`,
       ].filter(Boolean).join(', ')
       return `    ${r.regionId}: ${parts || 'selected'}`
     }).join('\n')
