@@ -141,11 +141,14 @@ export default function SessionCard({ session, isFirst = false, isLast = false, 
           onPointerCancel={handlePointerUp}
         >
           {/* Delete button revealed behind card */}
-          <div style={{
-            position: 'absolute', right: 0, top: 0, bottom: 0, width: 88,
-            background: '#A84040', display: 'flex', alignItems: 'center',
-            justifyContent: 'center', borderRadius: 12,
-          }}>
+          <div
+            onPointerDown={e => e.stopPropagation()}
+            style={{
+              position: 'absolute', right: 0, top: 0, bottom: 0, width: 88,
+              background: '#A84040', display: 'flex', alignItems: 'center',
+              justifyContent: 'center', borderRadius: 12,
+            }}
+          >
             <button
               type="button"
               onClick={handleDeleteClick}
