@@ -6,61 +6,33 @@ import { usePathname } from 'next/navigation'
 const NAV_ITEMS = [
   {
     href: '/map',
-    label: 'Map',
-    icon: (active: boolean) => (
-      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-        <circle
-          cx="12" cy="10" r="7"
-          stroke={active ? '#1D9E75' : 'currentColor'}
-          strokeWidth="2"
-          fill={active ? 'rgba(29,158,117,0.15)' : 'none'}
-        />
-        <path
-          d="M12 3v14M5 10h14"
-          stroke={active ? '#1D9E75' : 'currentColor'}
-          strokeWidth="1.5"
-          strokeLinecap="round"
-        />
+    label: 'MAP',
+    icon: (
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+        <circle cx="12" cy="10" r="6" />
+        <line x1="12" y1="2" x2="12" y2="22" />
+        <line x1="6" y1="10" x2="18" y2="10" />
       </svg>
     ),
   },
   {
     href: '/history',
-    label: 'History',
-    icon: (active: boolean) => (
-      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-        <rect
-          x="4" y="4" width="16" height="16" rx="3"
-          stroke={active ? '#1D9E75' : 'currentColor'}
-          strokeWidth="2"
-          fill={active ? 'rgba(29,158,117,0.15)' : 'none'}
-        />
-        <path
-          d="M8 9h8M8 13h5"
-          stroke={active ? '#1D9E75' : 'currentColor'}
-          strokeWidth="1.5"
-          strokeLinecap="round"
-        />
+    label: 'HISTORY',
+    icon: (
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+        <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" />
+        <path d="M3 3v5h5" />
+        <path d="M12 7v5l4 2" />
       </svg>
     ),
   },
   {
     href: '/profile',
-    label: 'Profile',
-    icon: (active: boolean) => (
-      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-        <circle
-          cx="12" cy="8" r="4"
-          stroke={active ? '#1D9E75' : 'currentColor'}
-          strokeWidth="2"
-          fill={active ? 'rgba(29,158,117,0.15)' : 'none'}
-        />
-        <path
-          d="M4 20c0-4 3.6-6 8-6s8 2 8 6"
-          stroke={active ? '#1D9E75' : 'currentColor'}
-          strokeWidth="2"
-          strokeLinecap="round"
-        />
+    label: 'PROFILE',
+    icon: (
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+        <circle cx="12" cy="8" r="4" />
+        <path d="M4 20c0-4 3.6-6 8-6s8 2 8 6" />
       </svg>
     ),
   },
@@ -69,41 +41,69 @@ const NAV_ITEMS = [
 export default function BottomNav() {
   const pathname = usePathname()
 
-  // Don't show nav on auth pages
-  if (pathname.startsWith('/login') || pathname.startsWith('/auth')) {
-    return null
-  }
+  if (pathname.startsWith('/login') || pathname.startsWith('/callback')) return null
 
   return (
     <nav
-      className="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-[430px] z-50 flex items-center justify-around px-2"
-      style={{
-        backgroundColor: '#FAFAF9',
-        borderTop: '1px solid rgba(0,0,0,0.10)',
-        height: `calc(56px + env(safe-area-inset-bottom))`,
-        paddingBottom: 'env(safe-area-inset-bottom)',
-      }}
       aria-label="Main navigation"
+      style={{
+        position: 'fixed',
+        bottom: 0,
+        left: '50%',
+        transform: 'translateX(-50%)',
+        width: '100%',
+        maxWidth: 430,
+        zIndex: 50,
+        background: '#E8EDD6',
+        borderTop: '1px solid #C8D4A8',
+        padding: '12px 16px',
+        paddingBottom: 'calc(21px + env(safe-area-inset-bottom))',
+        display: 'flex',
+        justifyContent: 'center',
+      }}
     >
-      {NAV_ITEMS.map(item => {
-        const isActive = pathname.startsWith(item.href)
-        return (
-          <Link
-            key={item.href}
-            href={item.href}
-            className="flex flex-col items-center justify-center gap-1 flex-1 py-2"
-            style={{
-              color: isActive ? '#1D9E75' : 'rgba(28,28,26,0.5)',
-              textDecoration: 'none',
-            }}
-            aria-label={item.label}
-            aria-current={isActive ? 'page' : undefined}
-          >
-            {item.icon(isActive)}
-            <span className="text-[10px] font-medium">{item.label}</span>
-          </Link>
-        )
-      })}
+      <div
+        style={{
+          display: 'flex',
+          width: '100%',
+          height: 62,
+          background: '#FFFFFF',
+          borderRadius: 36,
+          border: '1px solid #C8D4A8',
+          padding: 4,
+          gap: 0,
+        }}
+      >
+        {NAV_ITEMS.map(item => {
+          const isActive = pathname.startsWith(item.href)
+          return (
+            <Link
+              key={item.href}
+              href={item.href}
+              aria-label={item.label}
+              aria-current={isActive ? 'page' : undefined}
+              style={{
+                flex: 1,
+                display: 'flex',
+                flexDirection: 'column',
+                alignItems: 'center',
+                justifyContent: 'center',
+                gap: 4,
+                borderRadius: 26,
+                textDecoration: 'none',
+                background: isActive ? '#C96B3F' : 'transparent',
+                color: isActive ? '#FFFFFF' : '#8A9A6E',
+                transition: 'background 200ms ease',
+              }}
+            >
+              {item.icon}
+              <span style={{ fontSize: 10, fontWeight: 600, letterSpacing: '0.5px' }}>
+                {item.label}
+              </span>
+            </Link>
+          )
+        })}
+      </div>
     </nav>
   )
 }

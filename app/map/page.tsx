@@ -1,24 +1,46 @@
+'use client'
+
+import { useState } from 'react'
+import { SensationMap } from '@/lib/types'
+import BodyMap from '@/components/BodyMap/BodyMap'
+import LoadingSpinner from '@/components/shared/LoadingSpinner'
+
 export default function MapPage() {
+  const [loading, setLoading] = useState(false)
+
+  const handleSubmit = async (map: SensationMap) => {
+    setLoading(true)
+    // Phase 3: POST to /api/analyze, redirect to /results/[sessionId]
+    console.log('Submitted sensation map:', map)
+    setLoading(false)
+  }
+
   return (
-    <div className="flex flex-col items-center justify-center min-h-[70dvh] px-6">
-      <h1 className="text-xl font-semibold mb-2" style={{ color: '#1C1C1A' }}>
-        Body Map
-      </h1>
-      <p className="text-sm text-center" style={{ color: 'rgba(28,28,26,0.6)' }}>
-        Tap the regions where you feel something right now.
-      </p>
-      {/* Phase 2: BodyMap component goes here */}
-      <div
-        className="mt-8 w-full max-w-[280px] rounded-[12px] flex items-center justify-center"
-        style={{
-          height: 380,
-          border: '2px dashed rgba(29,158,117,0.3)',
-          color: 'rgba(28,28,26,0.4)',
-          fontSize: 14,
-        }}
-        aria-label="Body map placeholder — coming in Phase 2"
-      >
-        Body silhouette (Phase 2)
+    <div
+      style={{
+        display: 'flex',
+        flexDirection: 'column',
+        minHeight: 'calc(100dvh - 120px)',
+        padding: '0 20px',
+      }}
+    >
+      {/* Header */}
+      <div style={{ padding: '4px 0 8px', display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
+        <div>
+          <h1 style={{ fontSize: 22, fontWeight: 700, color: '#253018', margin: 0 }}>BodyMap</h1>
+          <p style={{ fontSize: 13, color: '#5E6E42', margin: '2px 0 0' }}>How are you feeling today?</p>
+        </div>
+      </div>
+
+      {/* Body map — fills remaining space */}
+      <div style={{ flex: 1, display: 'flex', flexDirection: 'column' }}>
+        {loading ? (
+          <div style={{ display: 'flex', flex: 1, alignItems: 'center', justifyContent: 'center' }}>
+            <LoadingSpinner />
+          </div>
+        ) : (
+          <BodyMap onSubmit={handleSubmit} />
+        )}
       </div>
     </div>
   )
