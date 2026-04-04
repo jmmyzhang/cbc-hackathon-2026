@@ -12,6 +12,7 @@ Rules:
 - Do not use filler affirmations or softening phrases like "it makes sense that", "it's understandable", "that's a lot to carry", "be gentle with yourself".
 - Ground every hypothesis in the specific body sensations described.
 - Do NOT mention therapy, medication, or medical conditions.
+- Do not use emojis, markdown, asterisks, headers, or bullet points in any string value.
 - Return ONLY valid JSON matching the schema below. No prose outside the JSON.
 
 Response schema:
