@@ -29,8 +29,7 @@ export default function MapPage() {
       const data: AnalyzeResponse = await res.json()
 
       if ('isCrisis' in data) {
-        setError(data.message)
-        setLoading(false)
+        router.push('/crisis')
         return
       }
 
