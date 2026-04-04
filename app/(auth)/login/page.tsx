@@ -55,16 +55,8 @@ function LoginForm() {
         >
             {/* Logo */}
             <Box sx={{ mb: 4, textAlign: "center" }}>
-                <Box
-                    sx={{
-                        width: 64, height: 64, borderRadius: "20px",
-                        bgcolor: "primary.main",
-                        display: "flex", alignItems: "center", justifyContent: "center",
-                        mx: "auto", mb: 2,
-                    }}
-                    aria-hidden="true"
-                >
-                    <img src="/soma-logo.svg" width={42} height={42} alt="" />
+                <Box aria-hidden="true" sx={{ mx: "auto", mb: 2, width: 64, height: 64 }}>
+                    <img src="/emotion-spectrum-icon.svg" width={64} height={64} alt="" />
                 </Box>
                 <Typography variant="h5" sx={{ fontWeight: 700, mb: 0.75 }}>
                     Soma
