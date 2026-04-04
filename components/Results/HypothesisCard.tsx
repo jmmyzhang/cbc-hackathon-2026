@@ -6,7 +6,7 @@ import { ClaudeHypothesis, ConfidenceLevel } from '@/lib/types'
 const CONFIDENCE_LABEL: Record<ConfidenceLevel, string> = {
   high: 'Strong match',
   medium: 'Medium match',
-  low: 'High match',
+  low: 'Gentle match',
 }
 
 const CONFIDENCE_DEFAULT_SCORE: Record<ConfidenceLevel, number> = {
@@ -65,7 +65,7 @@ export default function HypothesisCard({ hypothesis, index }: Props) {
       }}
     >
       {/* Header row */}
-      <div style={{ display: 'flex', justifyContent: 'space_between', alignItems: 'center' }}>
+      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
           <div
             style={{
