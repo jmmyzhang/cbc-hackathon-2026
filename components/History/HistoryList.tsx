@@ -8,6 +8,7 @@ import Typography from '@mui/material/Typography'
 import TuneOutlinedIcon from '@mui/icons-material/TuneOutlined'
 import { Session } from '@/lib/types'
 import SessionCard from './SessionCard'
+import PatternInsight from './PatternInsight'
 
 type FilterKey = 'today' | 'yesterday' | 'week' | 'month' | '6months' | 'year'
 
@@ -48,9 +49,10 @@ function filterSessions(sessions: Session[], key: FilterKey): Session[] {
 
 interface Props {
   sessions: Session[]
+  patternInsight?: string | null
 }
 
-export default function HistoryList({ sessions }: Props) {
+export default function HistoryList({ sessions, patternInsight }: Props) {
   const [items, setItems] = useState<Session[]>(sessions)
   const [activeFilter, setActiveFilter] = useState<FilterKey | null>(null)
   const [showFilters, setShowFilters] = useState(false)
@@ -132,6 +134,8 @@ export default function HistoryList({ sessions }: Props) {
           })}
         </Box>
       )}
+
+      <PatternInsight sessionCount={items.length} initialInsight={patternInsight} />
 
       {displayed.length === 0 ? (
         <Typography variant="body2" sx={{ textAlign: 'center', color: 'text.disabled', mt: 4 }}>

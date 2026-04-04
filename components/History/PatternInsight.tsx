@@ -1,0 +1,124 @@
+'use client'
+
+import { useEffect, useState } from 'react'
+import Box from '@mui/material/Box'
+import Typography from '@mui/material/Typography'
+
+interface Props {
+  sessionCount: number
+  initialInsight?: string | null
+}
+
+export default function PatternInsight({ sessionCount, initialInsight }: Props) {
+  const [insight, setInsight] = useState<string | null>(initialInsight ?? null)
+  const [loading, setLoading] = useState(false)
+  const [error, setError] = useState(false)
+
+  useEffect(() => {
+    if (insight || sessionCount < 5) return
+
+    let cancelled = false
+    setLoading(true)
+    fetch('/api/pattern', { method: 'POST' })
+      .then(async res => {
+        if (!res.ok) throw new Error()
+        const data = await res.json()
+        if (!cancelled) setInsight(data.insight)
+      })
+      .catch(() => { if (!cancelled) setError(true) })
+      .finally(() => { if (!cancelled) setLoading(false) })
+
+    return () => { cancelled = true }
+  }, [insight, sessionCount])
+
+  if (sessionCount < 5 || error) return null
+  if (!insight && !loading) return null
+
+  return (
+    <Box
+      sx={{
+        mb: 3,
+        p: 0,
+        borderRadius: '16px',
+        overflow: 'hidden',
+        background: 'linear-gradient(135deg, #FDF6F0 0%, #FFF8F2 50%, #FDF6F0 100%)',
+        border: '1px solid #F0DDD8',
+        boxShadow: '0 2px 12px rgba(201, 107, 63, 0.08)',
+        position: 'relative',
+      }}
+    >
+      {/* Accent bar */}
+      <Box sx={{
+        height: 3,
+        background: 'linear-gradient(90deg, #C96B3F 0%, #D4904A 60%, #E8C4A0 100%)',
+      }} />
+
+      <Box sx={{ p: 2, display: 'flex', gap: 1.5, alignItems: 'flex-start' }}>
+        {/* Icon */}
+        <Box sx={{
+          width: 36,
+          height: 36,
+          borderRadius: '10px',
+          bgcolor: '#F0DDD8',
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'center',
+          flexShrink: 0,
+          mt: 0.25,
+        }}>
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#C96B3F" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+            <path d="M2 12C2 6.48 6.48 2 12 2s10 4.48 10 10" />
+            <path d="M2 12c0 5.52 4.48 10 10 10" />
+            <circle cx="12" cy="12" r="3" fill="#C96B3F" fillOpacity="0.2" />
+            <path d="M12 2v4M12 18v4M2 12h4M18 12h4" />
+          </svg>
+        </Box>
+
+        <Box sx={{ flex: 1, minWidth: 0 }}>
+          <Typography
+            variant="caption"
+            sx={{
+              fontWeight: 700,
+              color: '#C96B3F',
+              letterSpacing: '0.5px',
+              textTransform: 'uppercase',
+              fontSize: 10.5,
+              lineHeight: 1,
+              display: 'block',
+              mb: 0.75,
+            }}
+          >
+            Pattern detected
+          </Typography>
+
+          {loading ? (
+            <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, py: 0.5 }}>
+              <Box sx={{
+                width: 14, height: 14, borderRadius: '50%',
+                border: '2px solid #F0DDD8',
+                borderTopColor: '#C96B3F',
+                animation: 'spin 0.8s linear infinite',
+                '@keyframes spin': { to: { transform: 'rotate(360deg)' } },
+              }} />
+              <Typography variant="body2" sx={{ color: '#A06030', fontSize: 13 }}>
+                Analyzing your sessions…
+              </Typography>
+            </Box>
+          ) : (
+            <Typography
+              variant="body2"
+              sx={{
+                color: '#5E3A20',
+                lineHeight: 1.5,
+                fontSize: 13.5,
+                fontWeight: 450,
+              }}
+            >
+              {insight}
+            </Typography>
+          )}
+        </Box>
+      </Box>
+    </Box>
+  )
+}
