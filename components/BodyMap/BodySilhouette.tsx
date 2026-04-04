@@ -1,93 +1,102 @@
+// components/BodyMap/BodySilhouette.tsx
 'use client'
 
 import { BodyRegion } from '@/lib/types'
 
-type RegionDef =
-  | { id: BodyRegion; label: string; shape: 'ellipse'; cx: number; cy: number; rx: number; ry: number }
-  | { id: BodyRegion; label: string; shape: 'rect'; x: number; y: number; width: number; height: number; rx?: number }
-
-const REGIONS: RegionDef[] = [
-  { id: 'head',           label: 'Head',            shape: 'ellipse', cx: 100, cy: 40,  rx: 33, ry: 37 },
-  { id: 'neck',           label: 'Neck',            shape: 'rect',    x: 88,  y: 75,  width: 24,  height: 20, rx: 4  },
-  { id: 'left-shoulder',  label: 'Left shoulder',   shape: 'rect',    x: 25,  y: 93,  width: 35,  height: 45, rx: 10 },
-  { id: 'chest',          label: 'Chest',           shape: 'rect',    x: 58,  y: 93,  width: 84,  height: 70, rx: 8  },
-  { id: 'right-shoulder', label: 'Right shoulder',  shape: 'rect',    x: 140, y: 93,  width: 35,  height: 45, rx: 10 },
-  { id: 'left-arm',       label: 'Left arm',        shape: 'rect',    x: 22,  y: 136, width: 28,  height: 76, rx: 12 },
-  { id: 'right-arm',      label: 'Right arm',       shape: 'rect',    x: 150, y: 136, width: 28,  height: 76, rx: 12 },
-  { id: 'stomach',        label: 'Stomach',         shape: 'rect',    x: 63,  y: 161, width: 74,  height: 56, rx: 8  },
-  { id: 'left-hand',      label: 'Left hand',       shape: 'rect',    x: 18,  y: 210, width: 32,  height: 28, rx: 8  },
-  { id: 'right-hand',     label: 'Right hand',      shape: 'rect',    x: 150, y: 210, width: 32,  height: 28, rx: 8  },
-  { id: 'hips',           label: 'Hips',            shape: 'rect',    x: 56,  y: 215, width: 88,  height: 40, rx: 8  },
-  { id: 'left-leg',       label: 'Left leg',        shape: 'rect',    x: 57,  y: 253, width: 38,  height: 94, rx: 10 },
-  { id: 'right-leg',      label: 'Right leg',       shape: 'rect',    x: 105, y: 253, width: 38,  height: 94, rx: 10 },
-  { id: 'left-foot',      label: 'Left foot',       shape: 'rect',    x: 50,  y: 345, width: 44,  height: 26, rx: 8  },
-  { id: 'right-foot',     label: 'Right foot',      shape: 'rect',    x: 107, y: 345, width: 44,  height: 26, rx: 8  },
-]
-
-interface Props {
-  selectedRegions: BodyRegion[]
-  onRegionToggle: (region: BodyRegion) => void
+type Props = {
+  view: 'front' | 'back'
+  selectedRegions: Set<BodyRegion>
+  onToggle: (region: BodyRegion) => void
 }
 
-export default function BodySilhouette({ selectedRegions, onRegionToggle }: Props) {
-  const isSelected = (id: BodyRegion) => selectedRegions.includes(id)
+type EllipseDef = {
+  frontId: BodyRegion
+  backId: BodyRegion
+  type: 'ellipse'
+  cx: number
+  cy: number
+  rx: number
+  ry: number
+}
 
-  const getFill = (id: BodyRegion) =>
-    isSelected(id) ? 'rgba(201,107,63,0.33)' : '#C8D4A8'
+type PathDef = {
+  frontId: BodyRegion
+  backId: BodyRegion
+  type: 'path'
+  d: string
+}
 
-  const getStroke = (id: BodyRegion) =>
-    isSelected(id) ? '#C96B3F' : '#A8B888'
+type RegionDef = EllipseDef | PathDef
 
-  const getStrokeWidth = (id: BodyRegion) =>
-    isSelected(id) ? 2 : 1.5
+// All paths use viewBox "0 0 120 298".
+// backId is the region ID assigned when view="back" — left/right are mirrored,
+// chest→upper-back, stomach→lower-back.
+const REGIONS: RegionDef[] = [
+  { frontId: 'head',           backId: 'head',           type: 'ellipse', cx: 60, cy: 23, rx: 16, ry: 18 },
+  { frontId: 'neck',           backId: 'neck',           type: 'path', d: 'M54,41 C53,46 53,51 53,55 C54,58 57,59 60,59 C63,59 66,58 67,55 C67,51 67,46 66,41 Z' },
+  { frontId: 'left-shoulder',  backId: 'right-shoulder', type: 'path', d: 'M40,61 C33,61 20,65 14,73 C10,79 10,86 10,93 L27,93 L40,93 Z' },
+  { frontId: 'right-shoulder', backId: 'left-shoulder',  type: 'path', d: 'M80,61 C87,61 100,65 106,73 C110,79 110,86 110,93 L93,93 L80,93 Z' },
+  { frontId: 'chest',          backId: 'upper-back',     type: 'path', d: 'M40,61 L80,61 L80,93 L40,93 Z' },
+  { frontId: 'left-arm',       backId: 'right-arm',      type: 'path', d: 'M10,93 L27,93 C27,110 26,122 25,132 C24,147 23,159 23,169 L12,169 C12,159 11,147 10,132 C10,122 10,110 10,93 Z' },
+  { frontId: 'right-arm',      backId: 'left-arm',       type: 'path', d: 'M110,93 L93,93 C93,110 94,122 95,132 C96,147 97,159 97,169 L108,169 C108,159 110,147 110,132 C110,122 110,110 110,93 Z' },
+  { frontId: 'left-hand',      backId: 'right-hand',     type: 'path', d: 'M12,169 C9,174 9,180 11,185 C13,189 19,191 25,189 C30,187 31,181 29,175 L23,169 Z' },
+  { frontId: 'right-hand',     backId: 'left-hand',      type: 'path', d: 'M108,169 C111,174 111,180 109,185 C107,189 101,191 95,189 C90,187 89,181 91,175 L97,169 Z' },
+  { frontId: 'stomach',        backId: 'lower-back',     type: 'path', d: 'M40,93 L80,93 L79,137 L41,137 Z' },
+  { frontId: 'hips',           backId: 'hips',           type: 'path', d: 'M41,137 L79,137 L83,161 L37,161 Z' },
+  { frontId: 'left-leg',       backId: 'right-leg',      type: 'path', d: 'M37,161 L60,161 L58,266 L39,266 Z' },
+  { frontId: 'right-leg',      backId: 'left-leg',       type: 'path', d: 'M60,161 L83,161 L81,266 L62,266 Z' },
+  { frontId: 'left-foot',      backId: 'right-foot',     type: 'path', d: 'M39,266 L58,266 C60,271 59,277 55,280 C48,283 39,282 35,277 C32,272 33,266 39,266 Z' },
+  { frontId: 'right-foot',     backId: 'left-foot',      type: 'path', d: 'M62,266 L81,266 C87,266 88,272 85,277 C81,282 72,283 65,280 C61,277 60,271 62,266 Z' },
+]
 
-  const handleKey = (e: React.KeyboardEvent, id: BodyRegion) => {
-    if (e.key === 'Enter' || e.key === ' ') {
-      e.preventDefault()
-      onRegionToggle(id)
-    }
+function regionStyle(selected: boolean): React.CSSProperties {
+  return {
+    fill: selected ? 'rgba(29,158,117,0.38)' : 'rgba(29,158,117,0.08)',
+    stroke: selected ? '#1D9E75' : '#c8d6d2',
+    strokeWidth: selected ? 1.5 : 0.8,
+    cursor: 'pointer',
+    transition: 'fill 0.12s, stroke 0.12s',
+    outline: 'none',
   }
+}
 
-  const sharedProps = (region: RegionDef) => ({
-    fill: getFill(region.id),
-    stroke: getStroke(region.id),
-    strokeWidth: getStrokeWidth(region.id),
-    className: isSelected(region.id) ? 'region-pulse' : '',
-    role: 'button' as const,
-    tabIndex: 0,
-    'aria-label': `${region.label} — tap to ${isSelected(region.id) ? 'deselect' : 'select'}`,
-    'aria-pressed': isSelected(region.id),
-    onPointerDown: () => onRegionToggle(region.id),
-    onKeyDown: (e: React.KeyboardEvent<SVGElement>) => handleKey(e, region.id),
-    style: { cursor: 'pointer', outline: 'none' } as React.CSSProperties,
-  })
-
+export default function BodySilhouette({ view, selectedRegions, onToggle }: Props) {
   return (
     <svg
-      viewBox="0 0 200 380"
-      aria-label="Interactive body map — tap regions to select them"
-      style={{ width: '100%', maxWidth: 220, display: 'block', margin: '0 auto' }}
+      viewBox="0 0 120 298"
+      style={{ width: '100%', maxWidth: 160, height: 'auto' }}
+      role="img"
+      aria-label={`${view === 'front' ? 'Front' : 'Back'} body map — tap regions to select`}
     >
       {REGIONS.map(region => {
-        const props = sharedProps(region)
-        if (region.shape === 'ellipse') {
-          return (
-            <ellipse
-              key={region.id}
-              cx={region.cx} cy={region.cy} rx={region.rx} ry={region.ry}
-              {...props}
-            />
-          )
+        const id = view === 'front' ? region.frontId : region.backId
+        const selected = selectedRegions.has(id)
+        const style = regionStyle(selected)
+        const label = id.split('-').map(w => w[0].toUpperCase() + w.slice(1)).join(' ')
+        const commonProps = {
+          key: id,
+          style,
+          className: selected ? 'region-pulse' : '',
+          role: 'button' as const,
+          tabIndex: 0,
+          'aria-label': `${label} — tap to select`,
+          'aria-pressed': selected,
+          onPointerDown: (e: React.PointerEvent) => {
+            e.preventDefault()
+            onToggle(id)
+          },
+          onKeyDown: (e: React.KeyboardEvent) => {
+            if (e.key === 'Enter' || e.key === ' ') {
+              e.preventDefault()
+              onToggle(id)
+            }
+          },
         }
-        return (
-          <rect
-            key={region.id}
-            x={region.x} y={region.y}
-            width={region.width} height={region.height}
-            rx={region.rx ?? 0}
-            {...props}
-          />
-        )
+
+        if (region.type === 'ellipse') {
+          return <ellipse {...commonProps} cx={region.cx} cy={region.cy} rx={region.rx} ry={region.ry} />
+        }
+        return <path {...commonProps} d={region.d} />
       })}
     </svg>
   )
