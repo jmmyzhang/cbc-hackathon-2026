@@ -96,7 +96,7 @@ export default function DescriptorPanel({ activeRegion, draft, onDraftChange, on
         onPointerUp={onHandlePointerUp}
       >
         <Box sx={{
-          width: 36, height: 4, backgroundColor: 'rgba(0,0,0,0.15)',
+          width: 36, height: 4, backgroundColor: '#D4A0A0',
           borderRadius: 1, mx: 'auto',
         }} />
       </Box>
@@ -108,7 +108,7 @@ export default function DescriptorPanel({ activeRegion, draft, onDraftChange, on
             className="no-scrollbar"
             sx={{ flex: 1, overflowY: 'auto', padding: '4px 16px 0' }}
           >
-            <Typography variant="h6" sx={{ mb: 2 }}>
+            <Typography variant="h6" sx={{ mb: 2, color: '#2C1010', fontWeight: 500 }}>
               {REGION_LABELS[activeRegion]}
             </Typography>
 
@@ -118,8 +118,8 @@ export default function DescriptorPanel({ activeRegion, draft, onDraftChange, on
                   variant="caption"
                   sx={{
                     display: 'block',
-                    fontWeight: 600,
-                    color: 'text.disabled',
+                    fontWeight: 400,
+                    color: '#D4A0A0',
                     textTransform: 'uppercase',
                     letterSpacing: '0.6px',
                     mb: 1,

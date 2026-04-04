@@ -77,12 +77,13 @@ function NavItem({ href, label, icon, isActive }: {
         alignItems: 'center',
         justifyContent: 'center',
         gap: 3,
-        borderRadius: 24,
+        borderRadius: 8,
         textDecoration: 'none',
-        background: isActive ? '#C96B3F' : 'transparent',
-        color: isActive ? '#FFFFFF' : '#8A9A6E',
-        transition: 'background 200ms ease',
+        background: isActive ? '#5C2A2A' : 'transparent',
+        color: isActive ? '#F0DDD8' : '#D4A0A0',
+        transition: 'background 200ms ease, color 200ms ease',
         minHeight: 44,
+        padding: '6px 4px',
       }}
     >
       {ripples.map(r => (
@@ -97,7 +98,7 @@ function NavItem({ href, label, icon, isActive }: {
             marginLeft: -4,
             marginTop: -4,
             borderRadius: '50%',
-            background: isActive ? 'rgba(255,255,255,0.35)' : 'rgba(201,107,63,0.25)',
+            background: isActive ? 'rgba(240,221,216,0.2)' : 'rgba(160,96,48,0.2)',
             transform: 'scale(0)',
             animation: 'ripple 500ms ease-out forwards',
             pointerEvents: 'none',
@@ -105,7 +106,7 @@ function NavItem({ href, label, icon, isActive }: {
         />
       ))}
       {icon}
-      <span style={{ fontSize: 9, fontWeight: 600, letterSpacing: '0.4px' }}>
+      <span style={{ fontSize: 9, fontWeight: 500, letterSpacing: '0.5px' }}>
         {label}
       </span>
     </Link>
@@ -123,15 +124,13 @@ export default function BottomNav() {
       style={{
         position: 'fixed', bottom: 0, left: '50%', transform: 'translateX(-50%)',
         width: '100%', maxWidth: 430, zIndex: 50,
-        background: '#E8EDD6', borderTop: '1px solid #C8D4A8',
-        padding: '10px 14px', paddingBottom: 'calc(18px + env(safe-area-inset-bottom))',
+        background: '#5C2A2A',
+        padding: '10px 12px', paddingBottom: 'calc(12px + env(safe-area-inset-bottom))',
         display: 'flex', justifyContent: 'center',
       }}
     >
       <div style={{
-        display: 'flex', width: '100%', height: 58,
-        background: '#FFFFFF', borderRadius: 32,
-        border: '1px solid #C8D4A8', padding: 4, gap: 0,
+        display: 'flex', width: '100%', gap: 4,
       }}>
         {NAV_ITEMS.map(item => (
           <NavItem

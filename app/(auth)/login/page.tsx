@@ -1,31 +1,32 @@
 "use client";
 
-import { useState, Suspense } from "react";
-import { useSearchParams } from "next/navigation";
+import { useEffect, useRef, useState } from "react";
 import Box from "@mui/material/Box";
-import Button from "@mui/material/Button";
-import Checkbox from "@mui/material/Checkbox";
-import FormControlLabel from "@mui/material/FormControlLabel";
 import Paper from "@mui/material/Paper";
 import Stack from "@mui/material/Stack";
-import TextField from "@mui/material/TextField";
 import Typography from "@mui/material/Typography";
 import { createClient } from "@/lib/supabase/client";
 
 function LoginForm() {
-    const searchParams = useSearchParams();
-    const authFailed = searchParams.get("error") === "auth";
-
-    const [email, setEmail] = useState("");
+    const emailRef = useRef<HTMLInputElement>(null);
+    const [emailFilled, setEmailFilled] = useState(false);
     const [submitted, setSubmitted] = useState(false);
-    const [error, setError] = useState<string | null>(
-        authFailed ? "Magic link expired or invalid. Try again." : null,
-    );
+    const [submittedEmail, setSubmittedEmail] = useState("");
+    const [error, setError] = useState<string | null>(null);
+
+    useEffect(() => {
+        const params = new URLSearchParams(window.location.search);
+        if (params.get("error") === "auth") {
+            setError("Magic link expired or invalid. Try again.");
+        }
+    }, []);
     const [loading, setLoading] = useState(false);
     const [accepted, setAccepted] = useState(false);
 
     async function handleSubmit(e: React.FormEvent) {
         e.preventDefault();
+        const email = emailRef.current?.value ?? "";
+        if (!email) return;
         setLoading(true);
         setError(null);
 
@@ -43,6 +44,7 @@ function LoginForm() {
             return;
         }
 
+        setSubmittedEmail(email);
         setSubmitted(true);
         setLoading(false);
     }
@@ -58,7 +60,7 @@ function LoginForm() {
                 <Box
                     sx={{
                         width: 64, height: 64, borderRadius: "20px",
-                        bgcolor: "primary.main",
+                        bgcolor: "#2C1010",
                         display: "flex", alignItems: "center", justifyContent: "center",
                         fontSize: 28, mx: "auto", mb: 2,
                     }}
@@ -91,24 +93,18 @@ function LoginForm() {
                 </Typography>
             </Paper>
 
-            {/* Acceptance checkbox */}
-            <FormControlLabel
-                sx={{ width: "100%", maxWidth: 360, mb: 2.5, alignItems: "flex-start" }}
-                control={
-                    <Checkbox
-                        checked={accepted}
-                        onChange={e => setAccepted(e.target.checked)}
-                        size="small"
-                        color="primary"
-                        sx={{ mt: "-2px" }}
-                    />
-                }
-                label={
-                    <Typography variant="caption" sx={{ lineHeight: 1.4 }}>
-                        I understand BodyMap is not a medical or therapeutic tool
-                    </Typography>
-                }
-            />
+            {/* Acceptance checkbox — native for reliable mobile touch */}
+            <label style={{ display: 'flex', alignItems: 'flex-start', gap: 10, cursor: 'pointer', width: '100%', maxWidth: 360, marginBottom: 20 }}>
+                <input
+                    type="checkbox"
+                    checked={accepted}
+                    onChange={e => setAccepted(e.target.checked)}
+                    style={{ width: 18, height: 18, marginTop: 2, accentColor: '#A06030', flexShrink: 0, cursor: 'pointer' }}
+                />
+                <span style={{ fontSize: 12, color: '#9E4F4F', lineHeight: 1.4 }}>
+                    I understand BodyMap is not a medical or therapeutic tool
+                </span>
+            </label>
 
             {submitted ? (
                 <Box sx={{ textAlign: "center" }}>
@@ -117,53 +113,71 @@ function LoginForm() {
                         Check your email
                     </Typography>
                     <Typography variant="body2" sx={{ color: "text.secondary" }}>
-                        We sent a magic link to <strong>{email}</strong>. Tap it to sign in.
+                        We sent a magic link to <strong>{submittedEmail}</strong>. Tap it to sign in.
                     </Typography>
                 </Box>
             ) : (
-                <Stack
-                    component="form"
+                <form
                     onSubmit={handleSubmit}
-                    spacing={2}
-                    sx={{ width: "100%", maxWidth: 360 }}
+                    style={{ width: "100%", maxWidth: 360, display: "flex", flexDirection: "column", gap: 12 }}
                 >
-                    <TextField
-                        id="email"
-                        type="email"
-                        label="Email address"
-                        required
-                        autoComplete="email"
-                        value={email}
-                        onChange={(e) => setEmail(e.target.value)}
-                        placeholder="you@example.com"
-                        fullWidth
-                        error={!!error}
-                        helperText={error ?? undefined}
-                        inputProps={{ "aria-label": "Email address" }}
-                        FormHelperTextProps={{ role: "alert" } as React.ComponentProps<typeof import("@mui/material/FormHelperText").default>}
-                    />
+                    <div style={{ display: "flex", flexDirection: "column", gap: 4 }}>
+                        <label htmlFor="email" style={{ fontSize: 13, color: '#9E4F4F', fontWeight: 500 }}>
+                            Email address
+                        </label>
+                        <input
+                            ref={emailRef}
+                            id="email"
+                            type="text"
+                            inputMode="email"
+                            autoComplete="email"
+                            autoCapitalize="none"
+                            autoCorrect="off"
+                            spellCheck={false}
+                            onChange={(e) => setEmailFilled(e.target.value.length > 0)}
+                            placeholder="you@example.com"
+                            required
+                            style={{
+                                width: "100%",
+                                padding: "12px 14px",
+                                fontSize: 16,
+                                color: "#2C1010",
+                                background: "#FFFFFF",
+                                border: `1px solid ${error ? '#A84040' : '#F0DDD8'}`,
+                                borderRadius: 12,
+                                outline: "none",
+                                boxSizing: "border-box",
+                            }}
+                        />
+                        {error && (
+                            <span role="alert" style={{ fontSize: 12, color: '#A84040' }}>{error}</span>
+                        )}
+                    </div>
 
-                    <Button
+                    <button
                         type="submit"
-                        variant="contained"
-                        color="primary"
-                        fullWidth
-                        size="large"
-                        disabled={loading || !email || !accepted}
-                        aria-label="Send magic link"
+                        disabled={loading || !emailFilled || !accepted}
+                        style={{
+                            width: "100%",
+                            height: 52,
+                            fontSize: 15,
+                            fontWeight: 500,
+                            color: "#F0DDD8",
+                            background: (loading || !emailFilled || !accepted) ? "rgba(44,16,16,0.25)" : "#2C1010",
+                            border: "none",
+                            borderRadius: 12,
+                            cursor: (loading || !emailFilled || !accepted) ? "not-allowed" : "pointer",
+                            transition: "background 150ms ease",
+                        }}
                     >
                         {loading ? "Sending…" : "Send magic link"}
-                    </Button>
-                </Stack>
+                    </button>
+                </form>
             )}
         </Stack>
     );
 }
 
 export default function LoginPage() {
-    return (
-        <Suspense>
-            <LoginForm />
-        </Suspense>
-    );
+    return <LoginForm />;
 }
