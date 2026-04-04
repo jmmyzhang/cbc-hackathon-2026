@@ -93,6 +93,19 @@ export type Pattern = {
   sessions_referenced: string[]
 }
 
+// Summary report types
+export type SummaryStats = {
+  sessionCount: number
+  dateRange: { from: string; to: string }
+  topEmotions: { emotion: string; avgScore: number; count: number }[]
+  topRegions: { regionId: string; count: number }[]
+}
+
+export type SummaryResponse = {
+  stats: SummaryStats
+  narrative: string
+}
+
 // Crisis safety
 export type CrisisResource = {
   name: string

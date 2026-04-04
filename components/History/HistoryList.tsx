@@ -8,6 +8,7 @@ import Typography from '@mui/material/Typography'
 import TuneOutlinedIcon from '@mui/icons-material/TuneOutlined'
 import { Session } from '@/lib/types'
 import SessionCard from './SessionCard'
+import SummarySheet from './SummarySheet'
 import PatternInsight from './PatternInsight'
 
 type FilterKey = 'today' | 'yesterday' | 'week' | 'month' | '6months' | 'year'
@@ -57,6 +58,7 @@ export default function HistoryList({ sessions, patternInsight }: Props) {
   const [activeFilter, setActiveFilter] = useState<FilterKey | null>(null)
   const [showFilters, setShowFilters] = useState(false)
   const [showScrollTop, setShowScrollTop] = useState(false)
+  const [summaryOpen, setSummaryOpen] = useState(false)
 
   function handleDelete(id: string) {
     setItems(prev => prev.filter(s => s.id !== id))
@@ -137,6 +139,28 @@ export default function HistoryList({ sessions, patternInsight }: Props) {
 
       <PatternInsight sessionCount={items.length} initialInsight={patternInsight} />
 
+      {/* Summarize button */}
+      <Box sx={{ display: 'flex', justifyContent: 'flex-end', mb: 2 }}>
+        <button
+          type="button"
+          disabled={displayed.length < 2}
+          onClick={() => setSummaryOpen(true)}
+          style={{
+            background: '#F0DDD8',
+            border: 'none',
+            borderRadius: 999,
+            color: displayed.length < 2 ? '#D4A0A0' : '#A06030',
+            fontSize: 13,
+            fontWeight: 500,
+            padding: '8px 16px',
+            cursor: displayed.length < 2 ? 'not-allowed' : 'pointer',
+            opacity: displayed.length < 2 ? 0.5 : 1,
+          }}
+        >
+          Summarize
+        </button>
+      </Box>
+
       {displayed.length === 0 ? (
         <Typography variant="body2" sx={{ textAlign: 'center', color: 'text.disabled', mt: 4 }}>
           No sessions in this period.
@@ -181,6 +205,11 @@ export default function HistoryList({ sessions, patternInsight }: Props) {
           </svg>
         </button>
       )}
+      <SummarySheet
+        open={summaryOpen}
+        sessions={displayed}
+        onClose={() => setSummaryOpen(false)}
+      />
     </>
   )
 }
