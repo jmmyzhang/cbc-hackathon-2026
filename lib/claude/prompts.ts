@@ -28,9 +28,9 @@ Response schema:
 export function buildUserMessage(map: SensationMap): string {
   const regionLines = map.regions.map(r => {
     const parts = [
-      r.quality && `quality: ${r.quality}`,
-      r.intensity && `intensity: ${r.intensity}`,
-      r.movement && `movement: ${r.movement}`,
+      r.quality?.length && `quality: ${r.quality.join(', ')}`,
+      r.intensity?.length && `intensity: ${r.intensity.join(', ')}`,
+      r.movement?.length && `movement: ${r.movement.join(', ')}`,
     ].filter(Boolean).join(', ')
     return `- ${r.regionId}: ${parts || 'selected (no descriptors)'}`
   })

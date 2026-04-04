@@ -1,4 +1,3 @@
-// components/Descriptors/DescriptorChip.tsx
 type Props = {
   label: string
   selected: boolean
@@ -6,27 +5,28 @@ type Props = {
 }
 
 export default function DescriptorChip({ label, selected, onToggle }: Props) {
+  const capitalized = label.charAt(0).toUpperCase() + label.slice(1)
   return (
     <button
       type="button"
       aria-pressed={selected}
       onClick={onToggle}
       style={{
-        minHeight: 44,
-        minWidth: 44,
-        padding: '8px 16px',
+        padding: '8px 14px',
         borderRadius: 999,
-        border: selected ? 'none' : '1px solid rgba(0,0,0,0.12)',
-        background: selected ? '#1D9E75' : 'rgba(0,0,0,0.06)',
-        color: selected ? '#fff' : 'rgba(28,28,26,0.7)',
-        fontSize: 14,
+        border: selected ? 'none' : '1px solid #C8D4A8',
+        background: selected ? '#C96B3F' : '#F3F6E9',
+        color: selected ? '#FFFFFF' : '#5E6E42',
+        fontSize: 13,
         fontFamily: 'inherit',
+        fontWeight: selected ? 600 : 400,
         cursor: 'pointer',
         transition: 'background 0.15s, color 0.15s',
+        minHeight: 36,
         lineHeight: 1,
       }}
     >
-      {label}
+      {capitalized}
     </button>
   )
 }

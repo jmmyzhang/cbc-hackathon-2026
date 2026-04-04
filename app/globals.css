@@ -67,3 +67,12 @@ button, a, [role="button"] {
   min-height: 44px;
   min-width: 44px;
 }
+
+/* Hide scrollbar while keeping scroll functionality */
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}

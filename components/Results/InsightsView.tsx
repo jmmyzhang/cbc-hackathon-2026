@@ -86,7 +86,11 @@ export default function InsightsView({ claudeResponse, sensationMap, backHref, b
       {sensationMap && (
         <div style={{ display: 'flex', flexDirection: 'column', gap: 6, marginBottom: 16 }}>
           {sensationMap.regions.map(r => {
-            const descriptors = [r.quality, r.intensity, r.movement].filter(Boolean)
+            const parts = [
+              ...(Array.isArray(r.quality) ? r.quality : r.quality ? [r.quality] : []),
+              ...(Array.isArray(r.intensity) ? r.intensity : r.intensity ? [r.intensity] : []),
+              ...(Array.isArray(r.movement) ? r.movement : r.movement ? [r.movement] : []),
+            ]
             return (
               <div key={r.regionId} style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
                 <span style={{
@@ -96,9 +100,9 @@ export default function InsightsView({ claudeResponse, sensationMap, backHref, b
                 }}>
                   {REGION_SHORT[r.regionId] ?? r.regionId}
                 </span>
-                {descriptors.length > 0 && (
+                {parts.length > 0 && (
                   <span style={{ fontSize: 12, color: '#5E6E42' }}>
-                    {descriptors.join(' · ')}
+                    {parts.join(' · ')}
                   </span>
                 )}
               </div>

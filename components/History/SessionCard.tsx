@@ -95,7 +95,11 @@ export default function SessionCard({ session, isFirst = false, isLast = false }
             {/* Region pills + per-region descriptors */}
             <div style={{ display: 'flex', flexDirection: 'column', gap: 5 }}>
               {visibleRegions.map(r => {
-                const descriptors = [r.quality, r.intensity, r.movement].filter(Boolean)
+                const parts = [
+                  ...(Array.isArray(r.quality) ? r.quality : r.quality ? [r.quality] : []),
+                  ...(Array.isArray(r.intensity) ? r.intensity : r.intensity ? [r.intensity] : []),
+                  ...(Array.isArray(r.movement) ? r.movement : r.movement ? [r.movement] : []),
+                ]
                 return (
                   <div key={r.regionId} style={{ display: 'flex', alignItems: 'center', gap: 7, flexWrap: 'wrap' }}>
                     <span style={{
@@ -105,9 +109,9 @@ export default function SessionCard({ session, isFirst = false, isLast = false }
                     }}>
                       {REGION_SHORT[r.regionId] ?? r.regionId}
                     </span>
-                    {descriptors.length > 0 && (
+                    {parts.length > 0 && (
                       <span style={{ fontSize: 11, color: '#8A9A6E' }}>
-                        {descriptors.join(' · ')}
+                        {parts.join(' · ')}
                       </span>
                     )}
                   </div>

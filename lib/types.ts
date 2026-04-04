@@ -42,9 +42,9 @@ export type DescriptorCategory = keyof typeof DESCRIPTOR_OPTIONS
 
 export type RegionDescriptors = {
   regionId: BodyRegion
-  quality?: string
-  intensity?: string
-  movement?: string
+  quality?: string[]
+  intensity?: string[]
+  movement?: string[]
 }
 
 export type SensationMap = {

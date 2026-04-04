@@ -38,7 +38,7 @@ export default function RootLayout({
       </head>
       <body>
         <SafetyBanner />
-        <main className="pb-20" style={{ paddingTop: 'calc(36px + env(safe-area-inset-top))' }}>
+        <main style={{ paddingTop: 'calc(36px + env(safe-area-inset-top))', paddingBottom: 'calc(86px + env(safe-area-inset-bottom))' }}>
           {children}
         </main>
         <BottomNav />
