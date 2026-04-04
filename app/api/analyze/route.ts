@@ -36,9 +36,8 @@ export async function POST(request: Request): Promise<NextResponse<AnalyzeRespon
   try {
     claudeResponse = await analyzeMap(map)
   } catch (err) {
-    const msg = err instanceof Error ? err.message : String(err)
-    console.error('Claude error:', msg)
-    return NextResponse.json({ error: `Analysis failed: ${msg}` }, { status: 502 })
+    console.error('Claude error:', err instanceof Error ? err.message : err)
+    return NextResponse.json({ error: 'Analysis failed — please try again.' }, { status: 502 })
   }
 
   // 5. Save to Supabase
