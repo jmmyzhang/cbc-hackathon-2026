@@ -46,9 +46,14 @@ interface Props {
 }
 
 export default function HistoryList({ sessions }: Props) {
+  const [items, setItems] = useState<Session[]>(sessions)
   const [activeFilter, setActiveFilter] = useState<FilterKey | null>(null)
   const [showFilters, setShowFilters] = useState(false)
   const [showScrollTop, setShowScrollTop] = useState(false)
+
+  function handleDelete(id: string) {
+    setItems(prev => prev.filter(s => s.id !== id))
+  }
 
   useEffect(() => {
     const handler = () => setShowScrollTop(window.scrollY > 300)
@@ -56,7 +61,7 @@ export default function HistoryList({ sessions }: Props) {
     return () => window.removeEventListener('scroll', handler)
   }, [])
 
-  const displayed = activeFilter ? filterSessions(sessions, activeFilter) : sessions
+  const displayed = activeFilter ? filterSessions(items, activeFilter) : items
 
   return (
     <>
@@ -140,6 +145,7 @@ export default function HistoryList({ sessions }: Props) {
               session={session}
               isFirst={i === 0}
               isLast={i === displayed.length - 1}
+              onDelete={handleDelete}
             />
           ))}
         </div>
