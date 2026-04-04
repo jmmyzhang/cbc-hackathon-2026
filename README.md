@@ -1,6 +1,6 @@
-# BodyMap
+# Soma
 
-A mobile-first PWA for neurodivergent individuals (ADHD, autism) who experience alexithymia — difficulty identifying and naming emotions. Instead of asking "how do you feel?", BodyMap starts with body sensations and uses Claude AI to bridge the gap.
+A mobile-first PWA for neurodivergent individuals (ADHD, autism) who experience alexithymia — difficulty identifying and naming emotions. Instead of asking "how do you feel?", Soma starts with body sensations and builds a bridge to your emotional world.
 
 ## Core loop
 

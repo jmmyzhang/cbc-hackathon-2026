@@ -40,3 +40,7 @@ next-env.d.ts
 
 # superpowers brainstorm artifacts
 .superpowers/
+
+# Playwright
+playwright-report/
+test-results/

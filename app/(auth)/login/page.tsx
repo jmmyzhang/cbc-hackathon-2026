@@ -62,14 +62,14 @@ function LoginForm() {
                         width: 64, height: 64, borderRadius: "20px",
                         bgcolor: "#2C1010",
                         display: "flex", alignItems: "center", justifyContent: "center",
-                        fontSize: 28, mx: "auto", mb: 2,
+                        mx: "auto", mb: 2,
                     }}
                     aria-hidden="true"
                 >
-                    🫀
+                    <img src="/soma-logo.svg" width={42} height={42} alt="" />
                 </Box>
                 <Typography variant="h5" sx={{ fontWeight: 700, mb: 0.75 }}>
-                    BodyMap
+                    Soma
                 </Typography>
                 <Typography variant="body2" sx={{ color: "text.secondary" }}>
                     Explore body sensations. Understand emotions.
@@ -87,7 +87,7 @@ function LoginForm() {
                 }}
             >
                 <Typography variant="caption" sx={{ lineHeight: 1.5 }}>
-                    BodyMap helps you explore connections between body sensations and emotions.
+                    Soma helps you explore connections between body sensations and emotions.
                     It is <strong>not a medical or therapeutic tool</strong>. If you&apos;re in crisis,
                     please reach out to a professional.
                 </Typography>
@@ -102,7 +102,7 @@ function LoginForm() {
                     style={{ width: 18, height: 18, marginTop: 2, accentColor: '#A06030', flexShrink: 0, cursor: 'pointer' }}
                 />
                 <span style={{ fontSize: 12, color: '#9E4F4F', lineHeight: 1.4 }}>
-                    I understand BodyMap is not a medical or therapeutic tool
+                    I understand Soma is not a medical or therapeutic tool
                 </span>
             </label>
 

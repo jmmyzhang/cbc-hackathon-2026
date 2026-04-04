@@ -1,4 +1,4 @@
-// BodyMap — Shared TypeScript Types
+// Soma — Shared TypeScript Types
 
 export type BodyRegion =
   | 'head'

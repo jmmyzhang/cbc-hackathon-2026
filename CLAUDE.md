@@ -1,4 +1,4 @@
-# BodyMap — CLAUDE.md
+# Soma — CLAUDE.md
 
 ## Project
 
