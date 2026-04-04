@@ -1,7 +1,7 @@
 import { createServerClient, type CookieOptions } from '@supabase/ssr'
 import { NextResponse, type NextRequest } from 'next/server'
 
-const PROTECTED_ROUTES = ['/map', '/results', '/history']
+const PROTECTED_ROUTES = ['/map', '/insights', '/results', '/history']
 
 export async function middleware(request: NextRequest) {
   // If Supabase is not configured yet, let all requests through (dev convenience)
