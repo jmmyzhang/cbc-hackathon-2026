@@ -2,6 +2,10 @@
 'use client'
 
 import { useRef, useState } from 'react'
+import Box from '@mui/material/Box'
+import Button from '@mui/material/Button'
+import TextField from '@mui/material/TextField'
+import Typography from '@mui/material/Typography'
 import { BodyRegion, RegionDescriptors, SensationMap } from '@/lib/types'
 import BodySilhouette from './BodySilhouette'
 import DescriptorPanel from '@/components/Descriptors/DescriptorPanel'
@@ -12,7 +16,7 @@ type Props = {
 
 type LastAdded = {
   region: BodyRegion
-  prevDescriptors: RegionDescriptors | null // null = region was new (not edited)
+  prevDescriptors: RegionDescriptors | null
 }
 
 export default function BodyMap({ onSubmit }: Props) {
@@ -41,7 +45,6 @@ export default function BodyMap({ onSubmit }: Props) {
       next.delete(region)
       return next
     })
-    // Clear sheet if removing the active region
     if (activeRegion === region) {
       setActiveRegion(null)
       setDraft(null)
@@ -70,7 +73,6 @@ export default function BodyMap({ onSubmit }: Props) {
       return next
     })
 
-    // Set up undo
     if (undoTimer.current) clearTimeout(undoTimer.current)
     setLastAdded({ region: activeRegion, prevDescriptors: prev })
     undoTimer.current = setTimeout(() => setLastAdded(null), 3000)
@@ -108,86 +110,65 @@ export default function BodyMap({ onSubmit }: Props) {
   }
 
   const hasRegions = descriptors.size > 0
-  const labelStyle: React.CSSProperties = {
-    fontSize: 10, fontWeight: 600, textTransform: 'uppercase',
-    letterSpacing: '0.07em', color: 'rgba(28,28,26,0.4)',
-  }
 
   return (
-    <div style={{ paddingBottom: 20 }}>
+    <Box sx={{ pb: 2.5 }}>
       {/* Body silhouettes */}
-      <div style={{ display: 'flex', gap: 8, justifyContent: 'center', padding: '0 8px' }}>
-        <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 4, flex: 1 }}>
-          <span style={labelStyle}>Front</span>
-          <BodySilhouette view="front" selectedRegions={filledRegions} activeRegion={activeRegion} onToggle={handleToggle} onRemove={handleRemove} />
-        </div>
-        <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 4, flex: 1 }}>
-          <span style={labelStyle}>Back</span>
-          <BodySilhouette view="back" selectedRegions={filledRegions} activeRegion={activeRegion} onToggle={handleToggle} onRemove={handleRemove} />
-        </div>
-      </div>
+      <Box sx={{ display: 'flex', gap: 1, justifyContent: 'center', px: 1 }}>
+        {(['front', 'back'] as const).map(view => (
+          <Box key={view} sx={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 0.5, flex: 1 }}>
+            <Typography variant="caption" sx={{ fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.07em', color: 'text.disabled' }}>
+              {view}
+            </Typography>
+            <BodySilhouette view={view} selectedRegions={filledRegions} activeRegion={activeRegion} onToggle={handleToggle} onRemove={handleRemove} />
+          </Box>
+        ))}
+      </Box>
 
-      {/* Hold-to-deselect hint — only when at least one region is filled */}
       {hasRegions && (
-        <p style={{
-          textAlign: 'center', fontSize: 11, color: '#8A9A6E',
-          margin: '6px 0 0', letterSpacing: '0.1px',
-        }}>
+        <Typography variant="caption" sx={{ display: 'block', textAlign: 'center', color: 'text.disabled', mt: 0.75, letterSpacing: '0.1px' }}>
           Hold a region to deselect it
-        </p>
+        </Typography>
       )}
 
-      {/* Undo pill — slides in after Add, auto-dismisses after 3s */}
-      <div style={{
-        height: 40, display: 'flex', alignItems: 'center', justifyContent: 'center',
-        marginTop: 4,
-      }}>
+      {/* Undo pill */}
+      <Box sx={{ height: 40, display: 'flex', alignItems: 'center', justifyContent: 'center', mt: 0.5 }}>
         {lastAdded && (
-          <button
-            type="button"
+          <Button
+            variant="outlined"
+            color="primary"
+            size="small"
             onClick={handleUndo}
-            style={{
-              padding: '8px 20px', borderRadius: 999, border: '1px solid #C96B3F',
-              background: '#FFFFFF', color: '#C96B3F',
-              fontSize: 13, fontWeight: 600, fontFamily: 'inherit',
-              cursor: 'pointer', animation: 'slideUp 200ms ease',
-            }}
+            sx={{ borderRadius: 999, fontSize: 13, animation: 'slideUp 200ms ease', px: 2.5 }}
           >
             ↩ Undo
-          </button>
+          </Button>
         )}
-      </div>
+      </Box>
 
       {/* Note + Analyze */}
-      <div style={{ padding: '8px 20px 0' }}>
-        <input
-          type="text"
+      <Box sx={{ px: 2.5, pt: 1 }}>
+        <TextField
+          fullWidth
           placeholder="Anything else you notice?"
           value={note}
           onChange={e => setNote(e.target.value)}
-          style={{
-            width: '100%', padding: '10px 12px', borderRadius: 10,
-            border: '1px solid #C8D4A8', fontSize: 14, fontFamily: 'inherit',
-            color: '#253018', background: '#FFFFFF', marginBottom: 12,
-            boxSizing: 'border-box', outline: 'none',
-          }}
+          size="small"
+          sx={{ mb: 1.5 }}
+          inputProps={{ 'aria-label': 'Additional notes' }}
         />
-        <button
-          type="button"
+        <Button
+          variant="contained"
+          color="primary"
+          fullWidth
+          size="large"
           onClick={handleSubmit}
           disabled={!hasRegions}
-          style={{
-            width: '100%', padding: '14px', borderRadius: 12, border: 'none',
-            background: hasRegions ? '#C96B3F' : '#C8D4A8',
-            color: hasRegions ? '#FFFFFF' : '#8A9A6E',
-            fontSize: 16, fontWeight: 700, fontFamily: 'inherit',
-            cursor: hasRegions ? 'pointer' : 'not-allowed',
-            transition: 'background 0.15s',
-          }}
+          sx={{ borderRadius: 3 }}
         >
           Analyze
-        </button>
-      </div>
+        </Button>
+      </Box>
 
       <DescriptorPanel
         activeRegion={activeRegion}
@@ -196,6 +177,6 @@ export default function BodyMap({ onSubmit }: Props) {
         onAdd={handleAdd}
         onDismiss={handleDismiss}
       />
-    </div>
+    </Box>
   )
 }

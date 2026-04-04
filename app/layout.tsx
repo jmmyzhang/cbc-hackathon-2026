@@ -1,7 +1,15 @@
 import type { Metadata, Viewport } from 'next'
+import { DM_Sans } from 'next/font/google'
 import './globals.css'
 import SafetyBanner from '@/components/shared/SafetyBanner'
 import BottomNav from '@/components/shared/BottomNav'
+import Providers from './providers'
+
+const dmSans = DM_Sans({
+  subsets: ['latin'],
+  variable: '--font-dm-sans',
+  display: 'swap',
+})
 
 export const metadata: Metadata = {
   title: 'BodyMap',
@@ -15,7 +23,7 @@ export const metadata: Metadata = {
 }
 
 export const viewport: Viewport = {
-  themeColor: '#1D9E75',
+  themeColor: '#C96B3F',
   width: 'device-width',
   initialScale: 1,
   maximumScale: 1,
@@ -29,7 +37,7 @@ export default function RootLayout({
   children: React.ReactNode
 }) {
   return (
-    <html lang="en">
+    <html lang="en" className={dmSans.variable}>
       <head>
         <link rel="manifest" href="/manifest.json" />
         <meta name="apple-mobile-web-app-capable" content="yes" />
@@ -37,11 +45,13 @@ export default function RootLayout({
         <link rel="apple-touch-icon" href="/icons/icon-192.png" />
       </head>
       <body>
-        <SafetyBanner />
-        <main style={{ paddingTop: 'calc(36px + env(safe-area-inset-top))', paddingBottom: 'calc(86px + env(safe-area-inset-bottom))' }}>
-          {children}
-        </main>
-        <BottomNav />
+        <Providers>
+          <SafetyBanner />
+          <main style={{ paddingTop: 'calc(36px + env(safe-area-inset-top))', paddingBottom: 'calc(86px + env(safe-area-inset-bottom))' }}>
+            {children}
+          </main>
+          <BottomNav />
+        </Providers>
       </body>
     </html>
   )

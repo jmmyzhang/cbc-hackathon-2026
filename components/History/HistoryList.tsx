@@ -1,6 +1,11 @@
 'use client'
 
 import { useEffect, useState } from 'react'
+import Box from '@mui/material/Box'
+import Chip from '@mui/material/Chip'
+import IconButton from '@mui/material/IconButton'
+import Typography from '@mui/material/Typography'
+import TuneOutlinedIcon from '@mui/icons-material/TuneOutlined'
 import { Session } from '@/lib/types'
 import SessionCard from './SessionCard'
 
@@ -66,79 +71,73 @@ export default function HistoryList({ sessions }: Props) {
   return (
     <>
       {/* Header */}
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: showFilters ? 12 : 24 }}>
-        <div>
-          <h1 style={{ fontSize: 22, fontWeight: 700, color: '#253018', margin: 0 }}>History</h1>
-          <p style={{ fontSize: 13, color: '#5E6E42', margin: '2px 0 0' }}>
+      <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', mb: showFilters ? 1.5 : 3 }}>
+        <Box>
+          <Typography variant="h5" sx={{ fontWeight: 700, mb: 0.25 }}>History</Typography>
+          <Typography variant="body2" sx={{ color: 'text.secondary' }}>
             {displayed.length} session{displayed.length !== 1 ? 's' : ''}
-            {activeFilter && <span style={{ color: '#C96B3F' }}> · {FILTERS.find(f => f.key === activeFilter)?.label}</span>}
-          </p>
-        </div>
-        <button
-          type="button"
+            {activeFilter && (
+              <Box component="span" sx={{ color: 'primary.main' }}>
+                {' · '}{FILTERS.find(f => f.key === activeFilter)?.label}
+              </Box>
+            )}
+          </Typography>
+        </Box>
+        <IconButton
           aria-label="Filter sessions"
           onClick={() => setShowFilters(v => !v)}
-          style={{
-            background: showFilters ? '#C96B3F18' : 'none',
-            border: showFilters ? '1px solid #C96B3F44' : 'none',
-            borderRadius: 10,
-            cursor: 'pointer',
-            color: showFilters ? '#C96B3F' : '#8A9A6E',
-            padding: 4, minHeight: 44, minWidth: 44,
-            display: 'flex', alignItems: 'center', justifyContent: 'center',
+          sx={{
+            color: showFilters ? 'primary.main' : 'text.disabled',
+            bgcolor: showFilters ? 'rgba(201,107,63,0.09)' : 'transparent',
+            border: showFilters ? '1px solid rgba(201,107,63,0.27)' : '1px solid transparent',
+            borderRadius: '10px',
           }}
         >
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-            <line x1="21" y1="4" x2="14" y2="4" /><line x1="10" y1="4" x2="3" y2="4" />
-            <line x1="21" y1="12" x2="12" y2="12" /><line x1="8" y1="12" x2="3" y2="12" />
-            <line x1="21" y1="20" x2="16" y2="20" /><line x1="12" y1="20" x2="3" y2="20" />
-            <circle cx="12" cy="4" r="2" /><circle cx="10" cy="12" r="2" /><circle cx="14" cy="20" r="2" />
-          </svg>
-        </button>
-      </div>
+          <TuneOutlinedIcon fontSize="small" />
+        </IconButton>
+      </Box>
 
       {/* Filter chips */}
       {showFilters && (
-        <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, marginBottom: 20 }}>
+        <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 1, mb: 2.5 }}>
           {activeFilter && (
-            <button
-              type="button"
+            <Chip
+              label="Clear"
               onClick={() => setActiveFilter(null)}
-              style={{
-                fontSize: 12, fontWeight: 600, padding: '6px 14px', borderRadius: 999,
-                background: '#253018', color: '#FFFFFF',
-                border: 'none', cursor: 'pointer',
+              sx={{
+                fontWeight: 600, fontSize: 12,
+                bgcolor: 'text.primary', color: '#FFFFFF',
+                '&:hover': { bgcolor: '#3d4a28' },
+                borderRadius: 999,
               }}
-            >
-              Clear
-            </button>
+            />
           )}
-          {FILTERS.map(f => (
-            <button
-              key={f.key}
-              type="button"
-              onClick={() => setActiveFilter(activeFilter === f.key ? null : f.key)}
-              style={{
-                fontSize: 12, fontWeight: 600, padding: '6px 14px', borderRadius: 999,
-                background: activeFilter === f.key ? '#C96B3F' : '#FFFFFF',
-                color: activeFilter === f.key ? '#FFFFFF' : '#5E6E42',
-                border: `1px solid ${activeFilter === f.key ? '#C96B3F' : '#C8D4A8'}`,
-                cursor: 'pointer',
-              }}
-            >
-              {f.label}
-            </button>
-          ))}
-        </div>
+          {FILTERS.map(f => {
+            const active = activeFilter === f.key
+            return (
+              <Chip
+                key={f.key}
+                label={f.label}
+                onClick={() => setActiveFilter(active ? null : f.key)}
+                variant={active ? 'filled' : 'outlined'}
+                color={active ? 'primary' : 'default'}
+                sx={{
+                  fontWeight: 600, fontSize: 12, borderRadius: 999,
+                  borderColor: active ? 'primary.main' : 'divider',
+                  color: active ? 'primary.contrastText' : 'text.secondary',
+                }}
+              />
+            )
+          })}
+        </Box>
       )}
 
-      {/* Session list */}
       {displayed.length === 0 ? (
-        <p style={{ textAlign: 'center', fontSize: 14, color: '#8A9A6E', marginTop: 32 }}>
+        <Typography variant="body2" sx={{ textAlign: 'center', color: 'text.disabled', mt: 4 }}>
           No sessions in this period.
-        </p>
+        </Typography>
       ) : (
-        <div>
+        <Box>
           {displayed.map((session, i) => (
             <SessionCard
               key={session.id}
@@ -148,7 +147,7 @@ export default function HistoryList({ sessions }: Props) {
               onDelete={handleDelete}
             />
           ))}
-        </div>
+        </Box>
       )}
       {showScrollTop && (
         <button

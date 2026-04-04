@@ -1,6 +1,10 @@
 'use client'
 
 import { useRef } from 'react'
+import Box from '@mui/material/Box'
+import Paper from '@mui/material/Paper'
+import Button from '@mui/material/Button'
+import Typography from '@mui/material/Typography'
 import { BodyRegion, DESCRIPTOR_OPTIONS, RegionDescriptors } from '@/lib/types'
 import DescriptorChip from './DescriptorChip'
 
@@ -64,8 +68,10 @@ export default function DescriptorPanel({ activeRegion, draft, onDraftChange, on
   }
 
   return (
-    <div
-      style={{
+    <Paper
+      elevation={0}
+      aria-hidden={!visible}
+      sx={{
         position: 'fixed',
         bottom: 'calc(86px + env(safe-area-inset-bottom))',
         left: '50%',
@@ -73,7 +79,7 @@ export default function DescriptorPanel({ activeRegion, draft, onDraftChange, on
         transition: 'transform 300ms ease',
         width: '100%',
         maxWidth: 430,
-        background: '#FFFFFF',
+        backgroundColor: '#FFFFFF',
         borderRadius: '20px 20px 0 0',
         boxShadow: '0 -4px 24px rgba(0,0,0,0.10)',
         maxHeight: '58dvh',
@@ -81,42 +87,47 @@ export default function DescriptorPanel({ activeRegion, draft, onDraftChange, on
         display: 'flex',
         flexDirection: 'column',
       }}
-      aria-hidden={!visible}
     >
       {/* Drag handle */}
-      <div
-        style={{ padding: '12px 0 4px', cursor: 'grab', touchAction: 'none', flexShrink: 0 }}
+      <Box
+        sx={{ padding: '12px 0 4px', cursor: 'grab', touchAction: 'none', flexShrink: 0 }}
         onPointerDown={onHandlePointerDown}
         onPointerMove={onHandlePointerMove}
         onPointerUp={onHandlePointerUp}
       >
-        <div style={{
-          width: 36, height: 4, background: 'rgba(0,0,0,0.15)',
-          borderRadius: 2, margin: '0 auto',
+        <Box sx={{
+          width: 36, height: 4, backgroundColor: 'rgba(0,0,0,0.15)',
+          borderRadius: 1, mx: 'auto',
         }} />
-      </div>
+      </Box>
 
       {activeRegion && draft && (
         <>
-          {/* Scrollable content — no scrollbar */}
-          <div
+          {/* Scrollable content */}
+          <Box
             className="no-scrollbar"
-            style={{ flex: 1, overflowY: 'auto', padding: '4px 16px 0' }}
+            sx={{ flex: 1, overflowY: 'auto', padding: '4px 16px 0' }}
           >
-            {/* Region name */}
-            <div style={{ fontSize: 20, fontWeight: 700, color: '#253018', marginBottom: 16 }}>
+            <Typography variant="h6" sx={{ mb: 2 }}>
               {REGION_LABELS[activeRegion]}
-            </div>
+            </Typography>
 
             {(['quality', 'intensity', 'movement'] as const).map(category => (
-              <div key={category} style={{ marginBottom: 14 }}>
-                <div style={{
-                  fontSize: 11, fontWeight: 600, color: '#8A9A6E',
-                  textTransform: 'uppercase', letterSpacing: '0.6px', marginBottom: 8,
-                }}>
+              <Box key={category} sx={{ mb: 1.75 }}>
+                <Typography
+                  variant="caption"
+                  sx={{
+                    display: 'block',
+                    fontWeight: 600,
+                    color: 'text.disabled',
+                    textTransform: 'uppercase',
+                    letterSpacing: '0.6px',
+                    mb: 1,
+                  }}
+                >
                   {CATEGORY_LABELS[category]}
-                </div>
-                <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
+                </Typography>
+                <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 0.75 }}>
                   {(DESCRIPTOR_OPTIONS[category] as readonly string[]).map(option => (
                     <DescriptorChip
                       key={option}
@@ -125,31 +136,27 @@ export default function DescriptorPanel({ activeRegion, draft, onDraftChange, on
                       onToggle={() => onDraftChange(category, option)}
                     />
                   ))}
-                </div>
-              </div>
+                </Box>
+              </Box>
             ))}
-          </div>
+          </Box>
 
-          {/* Add button — outside scroll, always visible */}
-          <div style={{ padding: '12px 16px 16px', flexShrink: 0 }}>
-            <button
-              type="button"
+          {/* Add button */}
+          <Box sx={{ padding: '12px 16px 16px', flexShrink: 0 }}>
+            <Button
+              variant="contained"
+              color="primary"
+              fullWidth
+              size="large"
               onClick={onAdd}
               disabled={!hasAnyDescriptor}
-              style={{
-                width: '100%', padding: '14px', borderRadius: 12, border: 'none',
-                background: hasAnyDescriptor ? '#C96B3F' : '#C8D4A8',
-                color: hasAnyDescriptor ? '#FFFFFF' : '#8A9A6E',
-                fontSize: 16, fontWeight: 700, fontFamily: 'inherit',
-                cursor: hasAnyDescriptor ? 'pointer' : 'not-allowed',
-                transition: 'background 0.15s',
-              }}
+              sx={{ borderRadius: 3 }}
             >
               Add
-            </button>
-          </div>
+            </Button>
+          </Box>
         </>
       )}
-    </div>
+    </Paper>
   )
 }

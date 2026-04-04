@@ -1,6 +1,9 @@
 import { createClient } from '@/lib/supabase/server'
 import { redirect } from 'next/navigation'
+import Box from '@mui/material/Box'
+import Typography from '@mui/material/Typography'
 import ProfileStats from '@/components/Profile/ProfileStats'
+import SignOutButton from '@/components/Profile/SignOutButton'
 
 export default async function ProfilePage() {
   const supabase = await createClient()
@@ -23,27 +26,15 @@ export default async function ProfilePage() {
   }
 
   return (
-    <div style={{ padding: '4px 20px 20px' }}>
-      <h1 style={{ fontSize: 22, fontWeight: 700, color: '#253018', margin: '0 0 4px' }}>Profile</h1>
-      <p style={{ fontSize: 13, color: '#5E6E42', margin: '0 0 20px' }}>
+    <Box sx={{ px: 2.5, pt: 0.5, pb: 2.5 }}>
+      <Typography variant="h5" sx={{ fontWeight: 700, mb: 0.5 }}>Profile</Typography>
+      <Typography variant="body2" sx={{ color: 'text.secondary', mb: 2.5 }}>
         {user.email} · {allSessions.length} session{allSessions.length !== 1 ? 's' : ''}
-      </p>
+      </Typography>
 
       <ProfileStats sessions={allSessions} />
 
-      <form action={signOut}>
-        <button
-          type="submit"
-          style={{
-            width: '100%', padding: '14px', borderRadius: 12,
-            border: '1px solid #C8D4A8', background: '#FFFFFF',
-            color: '#5E6E42', fontSize: 14, fontWeight: 600,
-            fontFamily: 'inherit', cursor: 'pointer',
-          }}
-        >
-          Sign out
-        </button>
-      </form>
-    </div>
+      <SignOutButton signOut={signOut} />
+    </Box>
   )
 }

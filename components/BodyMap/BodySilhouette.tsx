@@ -83,7 +83,6 @@ export default function BodySilhouette({ view, selectedRegions, activeRegion, on
 
         const isActive = id === activeRegion
         const commonProps = {
-          key: id,
           style: regionStyle(selected),
           className: [selected ? 'region-selected' : '', isActive ? 'region-active' : ''].filter(Boolean).join(' '),
           role: 'button' as const,
@@ -114,9 +113,9 @@ export default function BodySilhouette({ view, selectedRegions, activeRegion, on
         }
 
         if (region.type === 'ellipse') {
-          return <ellipse {...commonProps} cx={region.cx} cy={region.cy} rx={region.rx} ry={region.ry} />
+          return <ellipse key={id} {...commonProps} cx={region.cx} cy={region.cy} rx={region.rx} ry={region.ry} />
         }
-        return <path {...commonProps} d={region.d} />
+        return <path key={id} {...commonProps} d={region.d} />
       })}
     </svg>
   )
