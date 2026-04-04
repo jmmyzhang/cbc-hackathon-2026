@@ -1,36 +1,25 @@
 // components/BodyMap/BodySilhouette.tsx
 'use client'
 
+import { useRef } from 'react'
 import { BodyRegion } from '@/lib/types'
 
 type Props = {
   view: 'front' | 'back'
   selectedRegions: Set<BodyRegion>
   onToggle: (region: BodyRegion) => void
+  onRemove?: (region: BodyRegion) => void
 }
 
 type EllipseDef = {
-  frontId: BodyRegion
-  backId: BodyRegion
-  type: 'ellipse'
-  cx: number
-  cy: number
-  rx: number
-  ry: number
+  frontId: BodyRegion; backId: BodyRegion; type: 'ellipse'
+  cx: number; cy: number; rx: number; ry: number
 }
-
 type PathDef = {
-  frontId: BodyRegion
-  backId: BodyRegion
-  type: 'path'
-  d: string
+  frontId: BodyRegion; backId: BodyRegion; type: 'path'; d: string
 }
-
 type RegionDef = EllipseDef | PathDef
 
-// All paths use viewBox "0 0 120 298".
-// backId is the region ID assigned when view="back" — left/right are mirrored,
-// chest→upper-back, stomach→lower-back.
 const REGIONS: RegionDef[] = [
   { frontId: 'head',           backId: 'head',           type: 'ellipse', cx: 60, cy: 23, rx: 16, ry: 18 },
   { frontId: 'neck',           backId: 'neck',           type: 'path', d: 'M54,41 C53,46 53,51 53,55 C54,58 57,59 60,59 C63,59 66,58 67,55 C67,51 67,46 66,41 Z' },
@@ -51,40 +40,69 @@ const REGIONS: RegionDef[] = [
 
 function regionStyle(selected: boolean): React.CSSProperties {
   return {
-    fill: selected ? 'rgba(29,158,117,0.38)' : 'rgba(29,158,117,0.08)',
-    stroke: selected ? '#1D9E75' : '#c8d6d2',
+    fill: selected ? 'rgba(201,107,63,0.33)' : 'rgba(201,107,63,0.08)',
+    stroke: selected ? '#C96B3F' : '#C8D4A8',
     strokeWidth: selected ? 1.5 : 0.8,
     cursor: 'pointer',
-    transition: 'fill 0.12s, stroke 0.12s',
+    transition: 'fill 300ms ease, stroke 300ms ease',
     outline: 'none',
   }
 }
 
-export default function BodySilhouette({ view, selectedRegions, onToggle }: Props) {
+export default function BodySilhouette({ view, selectedRegions, onToggle, onRemove }: Props) {
+  const longPressTimer = useRef<ReturnType<typeof setTimeout> | null>(null)
+  const didLongPress = useRef(false)
+
+  function startLongPress(id: BodyRegion) {
+    didLongPress.current = false
+    longPressTimer.current = setTimeout(() => {
+      didLongPress.current = true
+      onRemove?.(id)
+    }, 600)
+  }
+
+  function cancelLongPress() {
+    if (longPressTimer.current) {
+      clearTimeout(longPressTimer.current)
+      longPressTimer.current = null
+    }
+  }
+
   return (
     <svg
       viewBox="0 0 120 298"
       style={{ width: '100%', maxWidth: 160, height: 'auto' }}
       role="img"
-      aria-label={`${view === 'front' ? 'Front' : 'Back'} body map — tap regions to select`}
+      aria-label={`${view === 'front' ? 'Front' : 'Back'} body map — tap to select, long press to remove`}
     >
       {REGIONS.map(region => {
         const id = view === 'front' ? region.frontId : region.backId
         const selected = selectedRegions.has(id)
-        const style = regionStyle(selected)
         const label = id.split('-').map(w => w[0].toUpperCase() + w.slice(1)).join(' ')
+
         const commonProps = {
           key: id,
-          style,
-          className: selected ? 'region-pulse' : '',
+          style: regionStyle(selected),
+          className: selected ? 'region-selected' : '',
           role: 'button' as const,
           tabIndex: 0,
-          'aria-label': `${label} — tap to select`,
+          'aria-label': `${label}${selected ? ' — long press to remove' : ' — tap to select'}`,
           'aria-pressed': selected,
           onPointerDown: (e: React.PointerEvent) => {
             e.preventDefault()
-            onToggle(id)
+            startLongPress(id)
           },
+          onPointerUp: (e: React.PointerEvent) => {
+            e.preventDefault()
+            cancelLongPress()
+            if (!didLongPress.current) onToggle(id)
+            didLongPress.current = false
+          },
+          onPointerCancel: () => {
+            cancelLongPress()
+            didLongPress.current = false
+          },
+          onContextMenu: (e: React.MouseEvent) => e.preventDefault(),
           onKeyDown: (e: React.KeyboardEvent) => {
             if (e.key === 'Enter' || e.key === ' ') {
               e.preventDefault()

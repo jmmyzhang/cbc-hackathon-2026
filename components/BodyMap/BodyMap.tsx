@@ -1,7 +1,7 @@
 // components/BodyMap/BodyMap.tsx
 'use client'
 
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import { BodyRegion, RegionDescriptors, SensationMap } from '@/lib/types'
 import BodySilhouette from './BodySilhouette'
 import DescriptorPanel from '@/components/Descriptors/DescriptorPanel'
@@ -10,27 +10,41 @@ type Props = {
   onSubmit: (map: SensationMap) => void
 }
 
+type LastAdded = {
+  region: BodyRegion
+  prevDescriptors: RegionDescriptors | null // null = region was new (not edited)
+}
+
 export default function BodyMap({ onSubmit }: Props) {
-  // Confirmed descriptors — a region is "filled" once the user taps Add
   const [descriptors, setDescriptors] = useState<Map<BodyRegion, RegionDescriptors>>(new Map())
-  // The region currently open in the sheet
   const [activeRegion, setActiveRegion] = useState<BodyRegion | null>(null)
-  // In-progress edits for the active region
   const [draft, setDraft] = useState<RegionDescriptors | null>(null)
   const [note, setNote] = useState('')
+  const [lastAdded, setLastAdded] = useState<LastAdded | null>(null)
+  const undoTimer = useRef<ReturnType<typeof setTimeout> | null>(null)
 
-  // Filled regions drive the silhouette color
   const filledRegions = new Set(descriptors.keys())
 
   function handleToggle(region: BodyRegion) {
     if (activeRegion === region) {
-      // Tapping the same region again dismisses the sheet
       setActiveRegion(null)
       setDraft(null)
     } else {
-      // Open region — preload existing descriptors if any
       setDraft(descriptors.get(region) ?? { regionId: region })
       setActiveRegion(region)
+    }
+  }
+
+  function handleRemove(region: BodyRegion) {
+    setDescriptors(prev => {
+      const next = new Map(prev)
+      next.delete(region)
+      return next
+    })
+    // Clear sheet if removing the active region
+    if (activeRegion === region) {
+      setActiveRegion(null)
+      setDraft(null)
     }
   }
 
@@ -47,13 +61,37 @@ export default function BodyMap({ onSubmit }: Props) {
 
   function handleAdd() {
     if (!activeRegion || !draft) return
+
+    const prev = descriptors.get(activeRegion) ?? null
+
     setDescriptors(prev => {
       const next = new Map(prev)
       next.set(activeRegion, draft)
       return next
     })
+
+    // Set up undo
+    if (undoTimer.current) clearTimeout(undoTimer.current)
+    setLastAdded({ region: activeRegion, prevDescriptors: prev })
+    undoTimer.current = setTimeout(() => setLastAdded(null), 3000)
+
     setActiveRegion(null)
     setDraft(null)
+  }
+
+  function handleUndo() {
+    if (!lastAdded) return
+    if (undoTimer.current) clearTimeout(undoTimer.current)
+    setDescriptors(prev => {
+      const next = new Map(prev)
+      if (lastAdded.prevDescriptors === null) {
+        next.delete(lastAdded.region)
+      } else {
+        next.set(lastAdded.region, lastAdded.prevDescriptors)
+      }
+      return next
+    })
+    setLastAdded(null)
   }
 
   function handleDismiss() {
@@ -81,16 +119,47 @@ export default function BodyMap({ onSubmit }: Props) {
       <div style={{ display: 'flex', gap: 8, justifyContent: 'center', padding: '0 8px' }}>
         <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 4, flex: 1 }}>
           <span style={labelStyle}>Front</span>
-          <BodySilhouette view="front" selectedRegions={filledRegions} onToggle={handleToggle} />
+          <BodySilhouette view="front" selectedRegions={filledRegions} onToggle={handleToggle} onRemove={handleRemove} />
         </div>
         <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 4, flex: 1 }}>
           <span style={labelStyle}>Back</span>
-          <BodySilhouette view="back" selectedRegions={filledRegions} onToggle={handleToggle} />
+          <BodySilhouette view="back" selectedRegions={filledRegions} onToggle={handleToggle} onRemove={handleRemove} />
         </div>
       </div>
 
-      {/* Note + Analyze — always visible below the silhouettes */}
-      <div style={{ padding: '16px 20px 0' }}>
+      {/* Hold-to-deselect hint — only when at least one region is filled */}
+      {hasRegions && (
+        <p style={{
+          textAlign: 'center', fontSize: 11, color: '#8A9A6E',
+          margin: '6px 0 0', letterSpacing: '0.1px',
+        }}>
+          Hold a region to deselect it
+        </p>
+      )}
+
+      {/* Undo pill — slides in after Add, auto-dismisses after 3s */}
+      <div style={{
+        height: 40, display: 'flex', alignItems: 'center', justifyContent: 'center',
+        marginTop: 4,
+      }}>
+        {lastAdded && (
+          <button
+            type="button"
+            onClick={handleUndo}
+            style={{
+              padding: '8px 20px', borderRadius: 999, border: '1px solid #C96B3F',
+              background: '#FFFFFF', color: '#C96B3F',
+              fontSize: 13, fontWeight: 600, fontFamily: 'inherit',
+              cursor: 'pointer', animation: 'slideUp 200ms ease',
+            }}
+          >
+            ↩ Undo
+          </button>
+        )}
+      </div>
+
+      {/* Note + Analyze */}
+      <div style={{ padding: '8px 20px 0' }}>
         <input
           type="text"
           placeholder="Anything else you notice?"
@@ -120,7 +189,6 @@ export default function BodyMap({ onSubmit }: Props) {
         </button>
       </div>
 
-      {/* Per-region descriptor sheet */}
       <DescriptorPanel
         activeRegion={activeRegion}
         draft={draft}

@@ -46,20 +46,18 @@ body {
   padding-bottom: env(safe-area-inset-bottom);
 }
 
-/* Pulse animation for selected body regions */
-@keyframes region-pulse {
-  0%, 100% { opacity: 1; }
-  50% { opacity: 0.6; }
+/* Flood-fill animation when a body region is confirmed */
+@keyframes region-fill {
+  from { fill: rgba(201,107,63,0); }
+  to   { fill: rgba(201,107,63,0.33); }
 }
 
-.region-pulse {
-  animation: region-pulse 2s ease-in-out infinite;
+.region-selected {
+  animation: region-fill 300ms ease forwards;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .region-pulse {
-    animation: none;
-  }
+  .region-selected { animation: none; }
 }
 
 /* Ensure minimum tap targets */

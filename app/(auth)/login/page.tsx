@@ -14,6 +14,7 @@ function LoginForm() {
         authFailed ? "Magic link expired or invalid. Try again." : null,
     );
     const [loading, setLoading] = useState(false);
+    const [accepted, setAccepted] = useState(false);
 
     async function handleSubmit(e: React.FormEvent) {
         e.preventDefault();
@@ -100,7 +101,7 @@ function LoginForm() {
                     padding: 14,
                     fontSize: 12,
                     color: "#5E6E42",
-                    marginBottom: 24,
+                    marginBottom: 12,
                     lineHeight: 1.5,
                 }}
             >
@@ -109,6 +110,32 @@ function LoginForm() {
                 <strong>not a medical or therapeutic tool</strong>. If
                 you&apos;re in crisis, please reach out to a professional.
             </div>
+
+            {/* Acceptance checkbox */}
+            <label
+                style={{
+                    width: "100%",
+                    maxWidth: 360,
+                    display: "flex",
+                    alignItems: "center",
+                    gap: 10,
+                    marginBottom: 20,
+                    cursor: "pointer",
+                }}
+            >
+                <input
+                    type="checkbox"
+                    checked={accepted}
+                    onChange={e => setAccepted(e.target.checked)}
+                    style={{
+                        width: 18, height: 18, flexShrink: 0,
+                        accentColor: "#C96B3F", cursor: "pointer",
+                    }}
+                />
+                <span style={{ fontSize: 12, color: "#5E6E42", lineHeight: 1.4 }}>
+                    I understand BodyMap is not a medical or therapeutic tool
+                </span>
+            </label>
 
             {submitted ? (
                 <div style={{ textAlign: "center" }}>
@@ -189,7 +216,7 @@ function LoginForm() {
 
                     <button
                         type="submit"
-                        disabled={loading || !email}
+                        disabled={loading || !email || !accepted}
                         style={{
                             marginTop: 16,
                             width: "100%",
@@ -202,8 +229,8 @@ function LoginForm() {
                             fontWeight: 700,
                             fontFamily: "inherit",
                             cursor:
-                                loading || !email ? "not-allowed" : "pointer",
-                            opacity: loading || !email ? 0.55 : 1,
+                                loading || !email || !accepted ? "not-allowed" : "pointer",
+                            opacity: loading || !email || !accepted ? 0.55 : 1,
                             transition: "opacity 150ms ease",
                         }}
                         aria-label="Send magic link"
