@@ -6,7 +6,7 @@ import { ClaudeAnalysisResponse, UserConfirmations } from '@/lib/types'
 const CONFIDENCE_DEFAULT: Record<string, number> = { high: 8, medium: 5, low: 3 }
 
 type SessionRow = { claude_response: ClaudeAnalysisResponse; user_confirmations: UserConfirmations; created_at: string }
-type EmotionStat = { emotion: string; totalScore: number; count: number }
+type EmotionStat = { emotion: string; totalScore: number; count: number; trend: number[] }
 type RangeKey = 'today' | 'yesterday' | 'week' | 'month' | '6months' | 'year' | 'all'
 
 const RANGES: { key: RangeKey; label: string }[] = [
@@ -38,31 +38,60 @@ function getRange(key: RangeKey): { start: Date; end: Date } {
 
 function computeStats(sessions: SessionRow[]): EmotionStat[] {
   const map = new Map<string, EmotionStat>()
-  for (const s of sessions) {
+  // sessions arrive newest-first from DB; reverse to build trend oldest→newest
+  const chronological = [...sessions].reverse()
+  for (const s of chronological) {
     const confirmations = s.user_confirmations ?? {}
     for (const h of s.claude_response?.hypotheses ?? []) {
       const score = confirmations[h.emotion] ?? CONFIDENCE_DEFAULT[h.confidence] ?? 5
       const existing = map.get(h.emotion)
-      if (existing) { existing.totalScore += score; existing.count += 1 }
-      else map.set(h.emotion, { emotion: h.emotion, totalScore: score, count: 1 })
+      if (existing) {
+        existing.totalScore += score
+        existing.count += 1
+        existing.trend.push(score)
+      } else {
+        map.set(h.emotion, { emotion: h.emotion, totalScore: score, count: 1, trend: [score] })
+      }
     }
   }
   return [...map.values()].sort((a, b) => (b.totalScore / b.count) - (a.totalScore / a.count))
 }
 
-function MiniBoxes({ score }: { score: number }) {
-  const filled = Math.round(score)
+function Sparkline({ values }: { values: number[] }) {
+  const W = 180
+  const H = 28
+
+  if (values.length === 0) return null
+
+  if (values.length === 1) {
+    const y = (1 - values[0] / 10) * 24 + 2
+    return (
+      <svg width="100%" height={H} viewBox={`0 0 ${W} ${H}`} style={{ display: 'block' }}>
+        <line x1={0} y1={y} x2={W} y2={y} stroke="#C96B3F" strokeWidth="1.8" strokeLinecap="round" />
+        <circle cx={W} cy={y} r={3} fill="#C96B3F" />
+      </svg>
+    )
+  }
+
+  const points = values.map((v, i) => {
+    const x = (i / (values.length - 1)) * W
+    const y = (1 - v / 10) * 24 + 2
+    return `${x},${y}`
+  })
+  const lastY = (1 - values[values.length - 1] / 10) * 24 + 2
+
   return (
-    <div style={{ display: 'flex', gap: 2 }}>
-      {Array.from({ length: 10 }, (_, i) => (
-        <div key={i} style={{
-          width: 12, height: 8, borderRadius: 2,
-          background: i < filled ? '#C96B3F' : '#E8EDD6',
-          border: i < filled ? 'none' : '1px solid #C8D4A8',
-          flexShrink: 0,
-        }} />
-      ))}
-    </div>
+    <svg width="100%" height={H} viewBox={`0 0 ${W} ${H}`} style={{ display: 'block' }}>
+      <polyline
+        points={points.join(' ')}
+        fill="none"
+        stroke="#C96B3F"
+        strokeWidth="1.8"
+        strokeLinejoin="round"
+        strokeLinecap="round"
+      />
+      <circle cx={W} cy={lastY} r={3} fill="#C96B3F" />
+    </svg>
   )
 }
 
@@ -119,7 +148,7 @@ export default function ProfileStats({ sessions }: { sessions: SessionRow[] }) {
                       {avg.toFixed(1)} avg · {s.count} session{s.count !== 1 ? 's' : ''}
                     </span>
                   </div>
-                  <MiniBoxes score={avg} />
+                  <Sparkline values={s.trend} />
                 </div>
               )
             })}
