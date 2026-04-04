@@ -4,8 +4,8 @@
   "description": "Explore your body sensations to understand your emotional states",
   "start_url": "/map",
   "display": "standalone",
-  "background_color": "#FAFAF9",
-  "theme_color": "#1D9E75",
+  "background_color": "#E8EDD6",
+  "theme_color": "#C96B3F",
   "orientation": "portrait",
   "icons": [
     {
