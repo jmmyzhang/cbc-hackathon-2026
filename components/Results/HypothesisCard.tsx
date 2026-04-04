@@ -1,5 +1,11 @@
 'use client'
 
+import Box from '@mui/material/Box'
+import Card from '@mui/material/Card'
+import CardContent from '@mui/material/CardContent'
+import Chip from '@mui/material/Chip'
+import Divider from '@mui/material/Divider'
+import Typography from '@mui/material/Typography'
 import { ClaudeHypothesis, ConfidenceLevel } from '@/lib/types'
 
 const CONFIDENCE_LABEL: Record<ConfidenceLevel, string> = {
@@ -16,20 +22,20 @@ const CONFIDENCE_DEFAULT_SCORE: Record<ConfidenceLevel, number> = {
 
 function BoxRating({ score, onChange }: { score: number; onChange: (n: number) => void }) {
   return (
-    <div style={{ display: 'flex', gap: 4, flexWrap: 'nowrap' }}>
+    <Box sx={{ display: 'flex', gap: 0.5, flexWrap: 'nowrap' }}>
       {Array.from({ length: 10 }, (_, i) => (
-        <button
+        <Box
           key={i}
+          component="button"
           type="button"
           onClick={() => onChange(i + 1)}
           aria-label={`Rate ${i + 1} out of 10`}
           aria-pressed={i < score}
-          style={{
-            width: 26,
-            height: 20,
-            borderRadius: 4,
-            border: i < score ? 'none' : '1px solid #C8D4A8',
-            background: i < score ? '#C96B3F' : '#EDF0E4',
+          sx={{
+            width: 26, height: 20, borderRadius: '4px',
+            border: i < score ? 'none' : '1px solid',
+            borderColor: 'divider',
+            bgcolor: i < score ? 'primary.main' : '#EDF0E4',
             cursor: 'pointer',
             padding: 0,
             minHeight: 'unset',
@@ -39,7 +45,7 @@ function BoxRating({ score, onChange }: { score: number; onChange: (n: number) =
           }}
         />
       ))}
-    </div>
+    </Box>
   )
 }
 
@@ -51,64 +57,49 @@ interface Props {
 }
 
 export default function HypothesisCard({ hypothesis, index, score, onScoreChange }: Props) {
-
   return (
-    <div
-      style={{
-        background: '#FFFFFF',
-        borderRadius: 16,
-        padding: 16,
-        display: 'flex',
-        flexDirection: 'column',
-        gap: 12,
-        boxShadow: '0 2px 8px rgba(0,0,0,0.06)',
-      }}
-    >
-      {/* Header row */}
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-        <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-          <div
-            style={{
-              width: 36, height: 36, borderRadius: 10,
-              background: '#C96B3F18',
+    <Card>
+      <CardContent sx={{ display: 'flex', flexDirection: 'column', gap: 1.5, p: 2, '&:last-child': { pb: 2 } }}>
+        {/* Header row */}
+        <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+          <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.25 }}>
+            <Box sx={{
+              width: 36, height: 36, borderRadius: '10px',
+              bgcolor: 'rgba(201,107,63,0.09)',
               display: 'flex', alignItems: 'center', justifyContent: 'center',
               fontSize: 16,
+            }}>
+              {['🫁', '💫', '🌊', '⚡', '🌿'][index % 5]}
+            </Box>
+            <Typography variant="subtitle1" sx={{ fontWeight: 700 }}>
+              {hypothesis.emotion}
+            </Typography>
+          </Box>
+          <Chip
+            label={CONFIDENCE_LABEL[hypothesis.confidence]}
+            size="small"
+            sx={{
+              fontSize: 11, fontWeight: 600, height: 26,
+              bgcolor: 'rgba(201,107,63,0.09)',
+              color: 'primary.main',
+              borderRadius: 999,
             }}
-          >
-            {['🫁', '💫', '🌊', '⚡', '🌿'][index % 5]}
-          </div>
-          <span style={{ fontSize: 16, fontWeight: 700, color: '#253018' }}>
-            {hypothesis.emotion}
-          </span>
-        </div>
-        <span
-          style={{
-            fontSize: 11, fontWeight: 600,
-            color: '#C96B3F',
-            background: '#C96B3F18',
-            padding: '4px 10px',
-            borderRadius: 999,
-          }}
-        >
-          {CONFIDENCE_LABEL[hypothesis.confidence]}
-        </span>
-      </div>
+          />
+        </Box>
 
-      {/* Explanation */}
-      <p style={{ fontSize: 13, color: '#5E6E42', lineHeight: 1.5, margin: 0 }}>
-        {hypothesis.explanation}
-      </p>
+        <Typography variant="body2" sx={{ color: 'text.secondary', lineHeight: 1.5 }}>
+          {hypothesis.explanation}
+        </Typography>
 
-      {/* Divider */}
-      <div style={{ height: 1, background: '#E8EDD6' }} />
+        <Divider />
 
-      {/* Box rating */}
-      <div>
-        <p style={{ fontSize: 10, fontWeight: 700, color: '#8A9A6E', letterSpacing: '0.8px', textTransform: 'uppercase', marginBottom: 10 }}>
-          How much does this resonate? — {score}/10
-        </p>
-        <BoxRating score={score} onChange={onScoreChange} />
-      </div>
-    </div>
+        <Box>
+          <Typography variant="caption" sx={{ display: 'block', fontWeight: 700, color: 'text.disabled', letterSpacing: '0.8px', textTransform: 'uppercase', mb: 1.25 }}>
+            How much does this resonate? — {score}/10
+          </Typography>
+          <BoxRating score={score} onChange={onScoreChange} />
+        </Box>
+      </CardContent>
+    </Card>
   )
 }

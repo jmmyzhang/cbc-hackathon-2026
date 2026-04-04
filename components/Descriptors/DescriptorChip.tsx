@@ -1,3 +1,7 @@
+'use client'
+
+import Chip from '@mui/material/Chip'
+
 type Props = {
   label: string
   selected: boolean
@@ -7,26 +11,26 @@ type Props = {
 export default function DescriptorChip({ label, selected, onToggle }: Props) {
   const capitalized = label.charAt(0).toUpperCase() + label.slice(1)
   return (
-    <button
-      type="button"
-      aria-pressed={selected}
+    <Chip
+      label={capitalized}
       onClick={onToggle}
-      style={{
-        padding: '8px 14px',
+      {...({ 'aria-pressed': selected } as React.AriaAttributes)}
+      sx={{
+        height: 44,
         borderRadius: 999,
-        border: selected ? 'none' : '1px solid #C8D4A8',
-        background: selected ? '#C96B3F' : '#F3F6E9',
-        color: selected ? '#FFFFFF' : '#5E6E42',
         fontSize: 13,
-        fontFamily: 'inherit',
         fontWeight: selected ? 600 : 400,
         cursor: 'pointer',
+        border: selected ? 'none' : '1px solid',
+        borderColor: selected ? 'transparent' : 'divider',
+        backgroundColor: selected ? 'primary.main' : 'background.paper',
+        color: selected ? 'primary.contrastText' : 'text.secondary',
         transition: 'background 0.15s, color 0.15s',
-        minHeight: 36,
-        lineHeight: 1,
+        '&:hover': {
+          backgroundColor: selected ? 'primary.dark' : '#ECE9DF',
+        },
+        '& .MuiChip-label': { px: 1.75 },
       }}
-    >
-      {capitalized}
-    </button>
+    />
   )
 }

@@ -81,7 +81,6 @@ export default function BodySilhouette({ view, selectedRegions, onToggle, onRemo
         const label = id.split('-').map(w => w[0].toUpperCase() + w.slice(1)).join(' ')
 
         const commonProps = {
-          key: id,
           style: regionStyle(selected),
           className: selected ? 'region-selected' : '',
           role: 'button' as const,
@@ -112,9 +111,9 @@ export default function BodySilhouette({ view, selectedRegions, onToggle, onRemo
         }
 
         if (region.type === 'ellipse') {
-          return <ellipse {...commonProps} cx={region.cx} cy={region.cy} rx={region.rx} ry={region.ry} />
+          return <ellipse key={id} {...commonProps} cx={region.cx} cy={region.cy} rx={region.rx} ry={region.ry} />
         }
-        return <path {...commonProps} d={region.d} />
+        return <path key={id} {...commonProps} d={region.d} />
       })}
     </svg>
   )

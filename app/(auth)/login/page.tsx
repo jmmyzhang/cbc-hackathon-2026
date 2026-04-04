@@ -2,6 +2,14 @@
 
 import { useState, Suspense } from "react";
 import { useSearchParams } from "next/navigation";
+import Box from "@mui/material/Box";
+import Button from "@mui/material/Button";
+import Checkbox from "@mui/material/Checkbox";
+import FormControlLabel from "@mui/material/FormControlLabel";
+import Paper from "@mui/material/Paper";
+import Stack from "@mui/material/Stack";
+import TextField from "@mui/material/TextField";
+import Typography from "@mui/material/Typography";
 import { createClient } from "@/lib/supabase/client";
 
 function LoginForm() {
@@ -25,7 +33,6 @@ function LoginForm() {
         const { error } = await supabase.auth.signInWithOtp({
             email,
             options: {
-                // Route group (auth) is stripped from the URL — route lives at /callback not /auth/callback
                 emailRedirectTo: `${window.location.origin}/callback`,
             },
         });
@@ -41,205 +48,115 @@ function LoginForm() {
     }
 
     return (
-        <div
-            style={{
-                display: "flex",
-                flexDirection: "column",
-                alignItems: "center",
-                justifyContent: "center",
-                minHeight: "80dvh",
-                padding: "0 24px",
-            }}
+        <Stack
+            alignItems="center"
+            justifyContent="center"
+            sx={{ minHeight: "80dvh", px: 3 }}
         >
             {/* Logo */}
-            <div style={{ marginBottom: 32, textAlign: "center" }}>
-                <div
-                    style={{
-                        width: 64,
-                        height: 64,
-                        borderRadius: 20,
-                        background: "#C96B3F",
-                        display: "flex",
-                        alignItems: "center",
-                        justifyContent: "center",
-                        fontSize: 28,
-                        margin: "0 auto 16px",
+            <Box sx={{ mb: 4, textAlign: "center" }}>
+                <Box
+                    sx={{
+                        width: 64, height: 64, borderRadius: "20px",
+                        bgcolor: "primary.main",
+                        display: "flex", alignItems: "center", justifyContent: "center",
+                        fontSize: 28, mx: "auto", mb: 2,
                     }}
                     aria-hidden="true"
                 >
                     🫀
-                </div>
-                <h1
-                    style={{
-                        fontSize: 24,
-                        fontWeight: 700,
-                        color: "#253018",
-                        margin: 0,
-                    }}
-                >
+                </Box>
+                <Typography variant="h5" sx={{ fontWeight: 700, mb: 0.75 }}>
                     BodyMap
-                </h1>
-                <p
-                    style={{
-                        fontSize: 14,
-                        color: "#5E6E42",
-                        margin: "6px 0 0",
-                    }}
-                >
+                </Typography>
+                <Typography variant="body2" sx={{ color: "text.secondary" }}>
                     Explore body sensations. Understand emotions.
-                </p>
-            </div>
+                </Typography>
+            </Box>
 
             {/* Disclaimer */}
-            <div
-                style={{
-                    width: "100%",
-                    maxWidth: 360,
-                    background: "#F3F6E9",
-                    border: "1px solid #C8D4A8",
-                    borderRadius: 12,
-                    padding: 14,
-                    fontSize: 12,
-                    color: "#5E6E42",
-                    marginBottom: 12,
-                    lineHeight: 1.5,
+            <Paper
+                variant="outlined"
+                sx={{
+                    width: "100%", maxWidth: 360,
+                    p: 1.75, mb: 1.5, borderRadius: 3,
+                    bgcolor: "background.paper",
+                    fontSize: 12, color: "text.secondary", lineHeight: 1.5,
                 }}
             >
-                BodyMap helps you explore connections between body sensations
-                and emotions. It is{" "}
-                <strong>not a medical or therapeutic tool</strong>. If
-                you&apos;re in crisis, please reach out to a professional.
-            </div>
+                <Typography variant="caption" sx={{ lineHeight: 1.5 }}>
+                    BodyMap helps you explore connections between body sensations and emotions.
+                    It is <strong>not a medical or therapeutic tool</strong>. If you&apos;re in crisis,
+                    please reach out to a professional.
+                </Typography>
+            </Paper>
 
             {/* Acceptance checkbox */}
-            <label
-                style={{
-                    width: "100%",
-                    maxWidth: 360,
-                    display: "flex",
-                    alignItems: "center",
-                    gap: 10,
-                    marginBottom: 20,
-                    cursor: "pointer",
-                }}
-            >
-                <input
-                    type="checkbox"
-                    checked={accepted}
-                    onChange={e => setAccepted(e.target.checked)}
-                    style={{
-                        width: 18, height: 18, flexShrink: 0,
-                        accentColor: "#C96B3F", cursor: "pointer",
-                    }}
-                />
-                <span style={{ fontSize: 12, color: "#5E6E42", lineHeight: 1.4 }}>
-                    I understand BodyMap is not a medical or therapeutic tool
-                </span>
-            </label>
+            <FormControlLabel
+                sx={{ width: "100%", maxWidth: 360, mb: 2.5, alignItems: "flex-start" }}
+                control={
+                    <Checkbox
+                        checked={accepted}
+                        onChange={e => setAccepted(e.target.checked)}
+                        size="small"
+                        color="primary"
+                        sx={{ mt: "-2px" }}
+                    />
+                }
+                label={
+                    <Typography variant="caption" sx={{ lineHeight: 1.4 }}>
+                        I understand BodyMap is not a medical or therapeutic tool
+                    </Typography>
+                }
+            />
 
             {submitted ? (
-                <div style={{ textAlign: "center" }}>
-                    <div
-                        style={{ fontSize: 40, marginBottom: 16 }}
-                        aria-hidden="true"
-                    >
-                        📬
-                    </div>
-                    <h2
-                        style={{
-                            fontSize: 18,
-                            fontWeight: 600,
-                            color: "#253018",
-                            marginBottom: 8,
-                        }}
-                    >
+                <Box sx={{ textAlign: "center" }}>
+                    <Typography sx={{ fontSize: 40, mb: 2 }} aria-hidden="true">📬</Typography>
+                    <Typography variant="h6" sx={{ fontWeight: 600, mb: 1 }}>
                         Check your email
-                    </h2>
-                    <p style={{ fontSize: 14, color: "#5E6E42" }}>
-                        We sent a magic link to <strong>{email}</strong>. Tap it
-                        to sign in.
-                    </p>
-                </div>
+                    </Typography>
+                    <Typography variant="body2" sx={{ color: "text.secondary" }}>
+                        We sent a magic link to <strong>{email}</strong>. Tap it to sign in.
+                    </Typography>
+                </Box>
             ) : (
-                <form
+                <Stack
+                    component="form"
                     onSubmit={handleSubmit}
-                    style={{ width: "100%", maxWidth: 360 }}
+                    spacing={2}
+                    sx={{ width: "100%", maxWidth: 360 }}
                 >
-                    <label
-                        htmlFor="email"
-                        style={{
-                            display: "block",
-                            fontSize: 14,
-                            fontWeight: 600,
-                            color: "#253018",
-                            marginBottom: 8,
-                        }}
-                    >
-                        Email address
-                    </label>
-                    <input
+                    <TextField
                         id="email"
                         type="email"
+                        label="Email address"
                         required
                         autoComplete="email"
                         value={email}
                         onChange={(e) => setEmail(e.target.value)}
                         placeholder="you@example.com"
-                        style={{
-                            width: "100%",
-                            height: 48,
-                            padding: "0 16px",
-                            borderRadius: 12,
-                            fontSize: 16,
-                            color: "#253018",
-                            border: "1.5px solid #C8D4A8",
-                            background: "#FFFFFF",
-                            outline: "none",
-                            boxSizing: "border-box",
-                            fontFamily: "inherit",
-                        }}
-                        aria-label="Email address"
+                        fullWidth
+                        error={!!error}
+                        helperText={error ?? undefined}
+                        inputProps={{ "aria-label": "Email address" }}
+                        FormHelperTextProps={{ role: "alert" } as React.ComponentProps<typeof import("@mui/material/FormHelperText").default>}
                     />
 
-                    {error && (
-                        <p
-                            role="alert"
-                            style={{
-                                marginTop: 8,
-                                fontSize: 13,
-                                color: "#C0392B",
-                            }}
-                        >
-                            {error}
-                        </p>
-                    )}
-
-                    <button
+                    <Button
                         type="submit"
+                        variant="contained"
+                        color="primary"
+                        fullWidth
+                        size="large"
                         disabled={loading || !email || !accepted}
-                        style={{
-                            marginTop: 16,
-                            width: "100%",
-                            height: 52,
-                            borderRadius: 14,
-                            border: "none",
-                            background: "#C96B3F",
-                            color: "#FFFFFF",
-                            fontSize: 16,
-                            fontWeight: 700,
-                            fontFamily: "inherit",
-                            cursor:
-                                loading || !email || !accepted ? "not-allowed" : "pointer",
-                            opacity: loading || !email || !accepted ? 0.55 : 1,
-                            transition: "opacity 150ms ease",
-                        }}
                         aria-label="Send magic link"
                     >
                         {loading ? "Sending…" : "Send magic link"}
-                    </button>
-                </form>
+                    </Button>
+                </Stack>
             )}
-        </div>
+        </Stack>
     );
 }
 

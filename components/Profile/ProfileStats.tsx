@@ -1,6 +1,11 @@
 'use client'
 
 import { useState } from 'react'
+import Box from '@mui/material/Box'
+import Card from '@mui/material/Card'
+import CardContent from '@mui/material/CardContent'
+import Chip from '@mui/material/Chip'
+import Typography from '@mui/material/Typography'
 import { ClaudeAnalysisResponse, UserConfirmations } from '@/lib/types'
 
 const CONFIDENCE_DEFAULT: Record<string, number> = { high: 8, medium: 5, low: 3 }
@@ -53,16 +58,17 @@ function computeStats(sessions: SessionRow[]): EmotionStat[] {
 function MiniBoxes({ score }: { score: number }) {
   const filled = Math.round(score)
   return (
-    <div style={{ display: 'flex', gap: 2 }}>
+    <Box sx={{ display: 'flex', gap: '2px' }}>
       {Array.from({ length: 10 }, (_, i) => (
-        <div key={i} style={{
-          width: 12, height: 8, borderRadius: 2,
-          background: i < filled ? '#C96B3F' : '#E8EDD6',
-          border: i < filled ? 'none' : '1px solid #C8D4A8',
+        <Box key={i} sx={{
+          width: 12, height: 8, borderRadius: '2px',
+          bgcolor: i < filled ? 'primary.main' : '#E8EDD6',
+          border: i < filled ? 'none' : '1px solid',
+          borderColor: 'divider',
           flexShrink: 0,
         }} />
       ))}
-    </div>
+    </Box>
   )
 }
 
@@ -77,55 +83,55 @@ export default function ProfileStats({ sessions }: { sessions: SessionRow[] }) {
   const stats = computeStats(filtered)
 
   return (
-    <div style={{ marginBottom: 24 }}>
+    <Box sx={{ mb: 3 }}>
       {/* Range chips */}
-      <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', marginBottom: 14 }}>
+      <Box sx={{ display: 'flex', gap: 0.75, flexWrap: 'wrap', mb: 1.75 }}>
         {RANGES.map(r => {
           const active = r.key === activeRange
           return (
-            <button
+            <Chip
               key={r.key}
-              type="button"
+              label={r.label}
               onClick={() => setActiveRange(r.key)}
-              style={{
-                fontSize: 12, fontWeight: 600, padding: '6px 12px', borderRadius: 999,
-                background: active ? '#C96B3F' : '#FFFFFF',
-                color: active ? '#FFFFFF' : '#5E6E42',
-                border: `1px solid ${active ? '#C96B3F' : '#C8D4A8'}`,
-                cursor: 'pointer',
+              variant={active ? 'filled' : 'outlined'}
+              color={active ? 'primary' : 'default'}
+              size="small"
+              sx={{
+                fontWeight: 600, fontSize: 12, borderRadius: 999, height: 30,
+                borderColor: active ? 'primary.main' : 'divider',
+                color: active ? 'primary.contrastText' : 'text.secondary',
               }}
-            >
-              {r.label}
-            </button>
+            />
           )
         })}
-      </div>
+      </Box>
 
-      {/* Stats card */}
-      <div style={{ background: '#FFFFFF', borderRadius: 12, padding: 16, boxShadow: '0 1px 4px rgba(0,0,0,0.05)' }}>
-        {stats.length === 0 ? (
-          <p style={{ fontSize: 13, color: '#8A9A6E', margin: 0, textAlign: 'center', padding: '8px 0' }}>
-            No sessions in this period
-          </p>
-        ) : (
-          <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
-            {stats.slice(0, 5).map(s => {
-              const avg = s.totalScore / s.count
-              return (
-                <div key={s.emotion}>
-                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 5 }}>
-                    <span style={{ fontSize: 13, fontWeight: 600, color: '#253018' }}>{s.emotion}</span>
-                    <span style={{ fontSize: 11, color: '#8A9A6E' }}>
-                      {avg.toFixed(1)} avg · {s.count} session{s.count !== 1 ? 's' : ''}
-                    </span>
-                  </div>
-                  <MiniBoxes score={avg} />
-                </div>
-              )
-            })}
-          </div>
-        )}
-      </div>
-    </div>
+      <Card>
+        <CardContent sx={{ '&:last-child': { pb: 2 } }}>
+          {stats.length === 0 ? (
+            <Typography variant="body2" sx={{ color: 'text.disabled', textAlign: 'center', py: 1 }}>
+              No sessions in this period
+            </Typography>
+          ) : (
+            <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1.5 }}>
+              {stats.slice(0, 5).map(s => {
+                const avg = s.totalScore / s.count
+                return (
+                  <Box key={s.emotion}>
+                    <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 0.625 }}>
+                      <Typography variant="body2" sx={{ fontWeight: 600 }}>{s.emotion}</Typography>
+                      <Typography variant="caption" sx={{ color: 'text.disabled' }}>
+                        {avg.toFixed(1)} avg · {s.count} session{s.count !== 1 ? 's' : ''}
+                      </Typography>
+                    </Box>
+                    <MiniBoxes score={avg} />
+                  </Box>
+                )
+              })}
+            </Box>
+          )}
+        </CardContent>
+      </Card>
+    </Box>
   )
 }

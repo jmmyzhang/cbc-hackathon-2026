@@ -3,6 +3,9 @@
 
 import { useState } from 'react'
 import { useRouter } from 'next/navigation'
+import Box from '@mui/material/Box'
+import Paper from '@mui/material/Paper'
+import Typography from '@mui/material/Typography'
 import { SensationMap, AnalyzeResponse } from '@/lib/types'
 import BodyMap from '@/components/BodyMap/BodyMap'
 import LoadingSpinner from '@/components/shared/LoadingSpinner'
@@ -26,8 +29,6 @@ export default function MapPage() {
       const data: AnalyzeResponse = await res.json()
 
       if ('isCrisis' in data) {
-        // Safety: redirect to crisis resources page (Phase 3+)
-        // For now surface the message inline
         setError(data.message)
         setLoading(false)
         return
@@ -39,7 +40,6 @@ export default function MapPage() {
         return
       }
 
-      // Success — saved to Supabase, navigate to permanent insights page
       router.push(`/insights/${data.sessionId}`)
     } catch {
       setError('Something went wrong. Please try again.')
@@ -49,32 +49,30 @@ export default function MapPage() {
 
   if (loading) {
     return (
-      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', minHeight: '70dvh' }}>
+      <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'center', minHeight: '70dvh' }}>
         <LoadingSpinner label="Analyzing your sensations…" />
-      </div>
+      </Box>
     )
   }
 
   return (
-    <div style={{ paddingTop: 12 }}>
-      <h1 style={{ fontSize: 18, fontWeight: 600, color: '#253018', textAlign: 'center', margin: '0 0 4px' }}>
+    <Box sx={{ pt: 1.5 }}>
+      <Typography variant="subtitle1" sx={{ fontWeight: 600, textAlign: 'center', mb: 0.5 }}>
         Body Map
-      </h1>
-      <p style={{ fontSize: 13, textAlign: 'center', color: '#5E6E42', margin: '0 0 12px' }}>
+      </Typography>
+      <Typography variant="body2" sx={{ textAlign: 'center', color: 'text.secondary', mb: 1.5 }}>
         Tap the regions where you feel something right now.
-      </p>
+      </Typography>
 
       {error && (
-        <div style={{
-          margin: '0 20px 16px', padding: 14, borderRadius: 12,
-          background: '#FFF3F0', border: '1px solid #C96B3F44',
-          fontSize: 13, color: '#253018', lineHeight: 1.5,
-        }}>
-          {error}
-        </div>
+        <Paper variant="outlined" sx={{ mx: 2.5, mb: 2, p: 1.75, borderRadius: 3, bgcolor: '#FFF3F0', borderColor: 'rgba(201,107,63,0.27)' }}>
+          <Typography variant="body2" sx={{ color: 'text.primary', lineHeight: 1.5 }}>
+            {error}
+          </Typography>
+        </Paper>
       )}
 
       <BodyMap onSubmit={handleSubmit} />
-    </div>
+    </Box>
   )
 }

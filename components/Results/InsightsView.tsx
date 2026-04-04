@@ -2,6 +2,13 @@
 
 import Link from 'next/link'
 import { useEffect, useRef, useState } from 'react'
+import Box from '@mui/material/Box'
+import Card from '@mui/material/Card'
+import CardContent from '@mui/material/CardContent'
+import Chip from '@mui/material/Chip'
+import Divider from '@mui/material/Divider'
+import Paper from '@mui/material/Paper'
+import Typography from '@mui/material/Typography'
 import { ClaudeAnalysisResponse, SensationMap, UserConfirmations } from '@/lib/types'
 import HypothesisCard from './HypothesisCard'
 
@@ -35,13 +42,11 @@ export default function InsightsView({ claudeResponse, sensationMap, backHref, b
     if (initialConfirmations && Object.keys(initialConfirmations).length > 0) {
       return initialConfirmations
     }
-    // Seed with confidence-based defaults
     return Object.fromEntries(
       claudeResponse.hypotheses.map(h => [h.emotion, CONFIDENCE_DEFAULT_SCORE[h.confidence] ?? 5])
     )
   })
 
-  // Debounced save — fires 800ms after last score change
   const saveTimer = useRef<ReturnType<typeof setTimeout> | null>(null)
   const isFirstRender = useRef(true)
 
@@ -60,31 +65,30 @@ export default function InsightsView({ claudeResponse, sensationMap, backHref, b
   }, [confirmations, sessionId])
 
   return (
-    <div style={{ padding: '4px 20px 32px' }}>
-
-      {/* Back button */}
+    <Box sx={{ px: 2.5, pt: 0.5, pb: 4 }}>
+      {/* Back link */}
       {backHref && (
-        <Link
+        <Box
+          component={Link}
           href={backHref}
-          style={{
-            display: 'inline-flex', alignItems: 'center', gap: 6,
-            color: '#5E6E42', textDecoration: 'none',
-            fontSize: 14, fontWeight: 500, marginBottom: 12,
+          sx={{
+            display: 'inline-flex', alignItems: 'center', gap: 0.75,
+            color: 'text.secondary', textDecoration: 'none',
+            fontSize: 14, fontWeight: 500, mb: 1.5,
+            '&:hover': { color: 'text.primary' },
           }}
         >
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
             <path d="M19 12H5M12 5l-7 7 7 7" />
           </svg>
           {backLabel ?? 'Back'}
-        </Link>
+        </Box>
       )}
 
-      {/* Header */}
-      <h1 style={{ fontSize: 22, fontWeight: 700, color: '#253018', margin: '0 0 4px' }}>
-        Your insights
-      </h1>
+      <Typography variant="h5" sx={{ fontWeight: 700, mb: 0.5 }}>Your insights</Typography>
+
       {sensationMap && (
-        <div style={{ display: 'flex', flexDirection: 'column', gap: 6, marginBottom: 16 }}>
+        <Box sx={{ display: 'flex', flexDirection: 'column', gap: 0.75, mb: 2 }}>
           {sensationMap.regions.map(r => {
             const parts = [
               ...(Array.isArray(r.quality) ? r.quality : r.quality ? [r.quality] : []),
@@ -92,41 +96,42 @@ export default function InsightsView({ claudeResponse, sensationMap, backHref, b
               ...(Array.isArray(r.movement) ? r.movement : r.movement ? [r.movement] : []),
             ]
             return (
-              <div key={r.regionId} style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
-                <span style={{
-                  fontSize: 11, fontWeight: 700, color: '#C96B3F',
-                  background: '#C96B3F18', padding: '3px 10px', borderRadius: 999,
-                  flexShrink: 0,
-                }}>
-                  {REGION_SHORT[r.regionId] ?? r.regionId}
-                </span>
+              <Box key={r.regionId} sx={{ display: 'flex', alignItems: 'center', gap: 1, flexWrap: 'wrap' }}>
+                <Chip
+                  label={REGION_SHORT[r.regionId] ?? r.regionId}
+                  size="small"
+                  sx={{
+                    height: 24, fontSize: 11, fontWeight: 700,
+                    bgcolor: 'rgba(201,107,63,0.09)',
+                    color: 'primary.main',
+                    borderRadius: 999,
+                    '& .MuiChip-label': { px: 1.25 },
+                    flexShrink: 0,
+                  }}
+                />
                 {parts.length > 0 && (
-                  <span style={{ fontSize: 12, color: '#5E6E42' }}>
+                  <Typography variant="body2" sx={{ color: 'text.secondary' }}>
                     {parts.join(' · ')}
-                  </span>
+                  </Typography>
                 )}
-              </div>
+              </Box>
             )
           })}
-        </div>
+        </Box>
       )}
 
       {/* Claude banner */}
-      <div style={{
-        display: 'flex', alignItems: 'center', gap: 8,
-        background: '#FFFFFF', borderRadius: 10, padding: '10px 14px',
-        marginBottom: 20, border: '1px solid #C8D4A8',
-      }}>
+      <Paper variant="outlined" sx={{ display: 'flex', alignItems: 'center', gap: 1, px: 1.75, py: 1.25, mb: 2.5, borderRadius: 2.5, bgcolor: 'background.paper' }}>
         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#C96B3F" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
           <path d="M12 2l2.4 7.4H22l-6.2 4.5 2.4 7.4L12 17l-6.2 4.3 2.4-7.4L2 9.4h7.6z" />
         </svg>
-        <span style={{ fontSize: 12, fontWeight: 500, color: '#C96B3F' }}>
+        <Typography variant="body2" sx={{ fontWeight: 500, color: 'primary.main' }}>
           Claude analyzed {regionCount} body region{regionCount !== 1 ? 's' : ''}
-        </span>
-      </div>
+        </Typography>
+      </Paper>
 
-      {/* Hypothesis cards — sorted by resonance score descending */}
-      <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
+      {/* Hypothesis cards */}
+      <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
         {[...claudeResponse.hypotheses]
           .sort((a, b) => {
             const aScore = confirmations[a.emotion] ?? CONFIDENCE_DEFAULT_SCORE[a.confidence] ?? 5
@@ -142,83 +147,77 @@ export default function InsightsView({ claudeResponse, sensationMap, backHref, b
               onScoreChange={(s) => setConfirmations(prev => ({ ...prev, [h.emotion]: s }))}
             />
           ))}
-      </div>
+      </Box>
 
       {/* Summary card */}
       {(claudeResponse.how_you_felt || claudeResponse.possible_causes?.length || claudeResponse.symptoms?.length) && (
-        <div style={{
-          background: '#FFFFFF', borderRadius: 16, padding: 16,
-          boxShadow: '0 2px 8px rgba(0,0,0,0.06)', marginTop: 16,
-          display: 'flex', flexDirection: 'column', gap: 14,
-        }}>
-          {claudeResponse.how_you_felt && (
-            <div>
-              <p style={{ fontSize: 11, fontWeight: 700, color: '#8A9A6E', textTransform: 'uppercase', letterSpacing: '0.6px', margin: '0 0 6px' }}>
-                How you felt
-              </p>
-              <p style={{ fontSize: 14, color: '#253018', lineHeight: 1.6, margin: 0 }}>
-                {claudeResponse.how_you_felt}
-              </p>
-            </div>
-          )}
+        <Card sx={{ mt: 2 }}>
+          <CardContent sx={{ display: 'flex', flexDirection: 'column', gap: 1.75, '&:last-child': { pb: 2 } }}>
+            {claudeResponse.how_you_felt && (
+              <Box>
+                <Typography variant="caption" sx={{ display: 'block', fontWeight: 700, color: 'text.disabled', textTransform: 'uppercase', letterSpacing: '0.6px', mb: 0.75 }}>
+                  How you felt
+                </Typography>
+                <Typography variant="body2" sx={{ color: 'text.primary', lineHeight: 1.6 }}>
+                  {claudeResponse.how_you_felt}
+                </Typography>
+              </Box>
+            )}
 
-          {claudeResponse.symptoms?.length > 0 && (
-            <div>
-              <div style={{ height: 1, background: '#E8EDD6', marginBottom: 14 }} />
-              <p style={{ fontSize: 11, fontWeight: 700, color: '#8A9A6E', textTransform: 'uppercase', letterSpacing: '0.6px', margin: '0 0 8px' }}>
-                Symptoms
-              </p>
-              <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
-                {claudeResponse.symptoms.map((s, i) => (
-                  <div key={i} style={{ display: 'flex', gap: 8, alignItems: 'flex-start' }}>
-                    <span style={{ color: '#C96B3F', fontSize: 14, lineHeight: '1.5', flexShrink: 0 }}>·</span>
-                    <span style={{ fontSize: 13, color: '#5E6E42', lineHeight: 1.5 }}>{s}</span>
-                  </div>
-                ))}
-              </div>
-            </div>
-          )}
+            {claudeResponse.symptoms?.length > 0 && (
+              <Box>
+                <Divider sx={{ mb: 1.75 }} />
+                <Typography variant="caption" sx={{ display: 'block', fontWeight: 700, color: 'text.disabled', textTransform: 'uppercase', letterSpacing: '0.6px', mb: 1 }}>
+                  Symptoms
+                </Typography>
+                <Box sx={{ display: 'flex', flexDirection: 'column', gap: 0.75 }}>
+                  {claudeResponse.symptoms.map((s, i) => (
+                    <Box key={i} sx={{ display: 'flex', gap: 1, alignItems: 'flex-start' }}>
+                      <Typography component="span" sx={{ color: 'primary.main', fontSize: 14, lineHeight: '1.5', flexShrink: 0 }}>·</Typography>
+                      <Typography variant="body2" sx={{ color: 'text.secondary', lineHeight: 1.5 }}>{s}</Typography>
+                    </Box>
+                  ))}
+                </Box>
+              </Box>
+            )}
 
-          {claudeResponse.possible_causes?.length > 0 && (
-            <div>
-              <div style={{ height: 1, background: '#E8EDD6', marginBottom: 14 }} />
-              <p style={{ fontSize: 11, fontWeight: 700, color: '#8A9A6E', textTransform: 'uppercase', letterSpacing: '0.6px', margin: '0 0 8px' }}>
-                Possible causes
-              </p>
-              <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
-                {claudeResponse.possible_causes.map((c, i) => (
-                  <div key={i} style={{ display: 'flex', gap: 8, alignItems: 'flex-start' }}>
-                    <span style={{ color: '#C96B3F', fontSize: 14, lineHeight: '1.5', flexShrink: 0 }}>·</span>
-                    <span style={{ fontSize: 13, color: '#5E6E42', lineHeight: 1.5 }}>{c}</span>
-                  </div>
-                ))}
-              </div>
-            </div>
-          )}
-        </div>
+            {claudeResponse.possible_causes?.length > 0 && (
+              <Box>
+                <Divider sx={{ mb: 1.75 }} />
+                <Typography variant="caption" sx={{ display: 'block', fontWeight: 700, color: 'text.disabled', textTransform: 'uppercase', letterSpacing: '0.6px', mb: 1 }}>
+                  Possible causes
+                </Typography>
+                <Box sx={{ display: 'flex', flexDirection: 'column', gap: 0.75 }}>
+                  {claudeResponse.possible_causes.map((c, i) => (
+                    <Box key={i} sx={{ display: 'flex', gap: 1, alignItems: 'flex-start' }}>
+                      <Typography component="span" sx={{ color: 'primary.main', fontSize: 14, lineHeight: '1.5', flexShrink: 0 }}>·</Typography>
+                      <Typography variant="body2" sx={{ color: 'text.secondary', lineHeight: 1.5 }}>{c}</Typography>
+                    </Box>
+                  ))}
+                </Box>
+              </Box>
+            )}
+          </CardContent>
+        </Card>
       )}
 
       {/* Reflection prompt */}
       {claudeResponse.reflection_prompt && (
-        <div style={{
-          marginTop: 24, padding: 16, borderRadius: 12,
-          background: '#F3F6E9', border: '1px solid #C8D4A8',
-        }}>
-          <p style={{ fontSize: 11, fontWeight: 700, color: '#8A9A6E', letterSpacing: '0.8px', textTransform: 'uppercase', margin: '0 0 8px' }}>
+        <Paper variant="outlined" sx={{ mt: 3, p: 2, borderRadius: 3, bgcolor: 'background.default' }}>
+          <Typography variant="caption" sx={{ display: 'block', fontWeight: 700, color: 'text.disabled', letterSpacing: '0.8px', textTransform: 'uppercase', mb: 1 }}>
             Reflect
-          </p>
-          <p style={{ fontSize: 14, color: '#253018', lineHeight: 1.6, margin: 0 }}>
+          </Typography>
+          <Typography variant="body2" sx={{ color: 'text.primary', lineHeight: 1.6 }}>
             {claudeResponse.reflection_prompt}
-          </p>
-        </div>
+          </Typography>
+        </Paper>
       )}
 
-      {/* Medical note */}
       {claudeResponse.medical_note && (
-        <p style={{ marginTop: 16, fontSize: 12, color: '#8A9A6E', lineHeight: 1.5 }}>
+        <Typography variant="caption" sx={{ display: 'block', mt: 2, color: 'text.disabled', lineHeight: 1.5 }}>
           {claudeResponse.medical_note}
-        </p>
+        </Typography>
       )}
-    </div>
+    </Box>
   )
 }

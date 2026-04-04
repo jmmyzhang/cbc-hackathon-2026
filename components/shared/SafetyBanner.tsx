@@ -1,11 +1,15 @@
 'use client'
 
+import Box from '@mui/material/Box'
+import Link from '@mui/material/Link'
+
 export default function SafetyBanner() {
   return (
-    <div
+    <Box
+      component="div"
       role="complementary"
       aria-label="Crisis resources"
-      style={{
+      sx={{
         position: 'fixed',
         top: 0,
         left: '50%',
@@ -13,39 +17,39 @@ export default function SafetyBanner() {
         width: '100%',
         maxWidth: 430,
         zIndex: 50,
-        backgroundColor: 'rgba(29,158,117,0.08)',
-        borderBottom: '1px solid rgba(29,158,117,0.2)',
+        backgroundColor: 'rgba(201,107,63,0.07)',
+        borderBottom: '1px solid rgba(201,107,63,0.18)',
         paddingTop: 'calc(env(safe-area-inset-top) + 8px)',
-        paddingBottom: 8,
-        paddingLeft: 16,
-        paddingRight: 16,
+        paddingBottom: '8px',
+        paddingLeft: '16px',
+        paddingRight: '16px',
         textAlign: 'center',
         fontSize: 12,
         lineHeight: '20px',
         whiteSpace: 'nowrap',
-        color: 'rgba(28,28,26,0.7)',
+        color: 'text.secondary',
       }}
     >
       In crisis?{' '}
-      <a
+      <Link
         href="https://988lifeline.org"
         target="_blank"
         rel="noopener noreferrer"
-        style={{ color: '#1D9E75', fontWeight: 600, textDecoration: 'underline' }}
         aria-label="Call or text 988 — 988 Suicide and Crisis Lifeline (opens in new tab)"
+        sx={{ color: 'primary.main', fontWeight: 600 }}
       >
         Call or text 988
-      </a>
+      </Link>
       {' · '}
-      <a
+      <Link
         href="https://www.crisistextline.org"
         target="_blank"
         rel="noopener noreferrer"
-        style={{ color: '#1D9E75', fontWeight: 600, textDecoration: 'underline' }}
         aria-label="Text HOME to 741741 — Crisis Text Line (opens in new tab)"
+        sx={{ color: 'primary.main', fontWeight: 600 }}
       >
         Text HOME to 741741
-      </a>
-    </div>
+      </Link>
+    </Box>
   )
 }
