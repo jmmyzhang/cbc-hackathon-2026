@@ -4,6 +4,8 @@ import { checkForCrisis } from '@/lib/safety'
 import { analyzeMap } from '@/lib/claude/analyze'
 import { SensationMap, AnalyzeResponse } from '@/lib/types'
 
+export const maxDuration = 60
+
 export async function POST(request: Request): Promise<NextResponse<AnalyzeResponse>> {
   // 1. Auth
   const supabase = await createClient()
