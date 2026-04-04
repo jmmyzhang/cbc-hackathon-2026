@@ -49,7 +49,7 @@ function buildPatternMessage(sessions: Session[]): string {
 
 export async function analyzePatterns(sessions: Session[]): Promise<PatternResult> {
   const message = await anthropic.messages.create({
-    model: 'claude-haiku-4-5-20250414',
+    model: 'claude-haiku-4-5',
     max_tokens: 150,
     temperature: 0,
     system: PATTERN_SYSTEM_PROMPT,

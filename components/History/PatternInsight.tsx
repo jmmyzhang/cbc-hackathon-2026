@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import Box from '@mui/material/Box'
 import Typography from '@mui/material/Typography'
 import { Session } from '@/lib/types'
@@ -13,40 +13,50 @@ export default function PatternInsight({ sessions }: Props) {
   const [insight, setInsight] = useState<string | null>(null)
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState(false)
-  const prevKeyRef = useRef<string>('')
+  const abortRef = useRef<AbortController | null>(null)
 
-  const sessionIds = sessions.map(s => s.id)
-  const cacheKey = sessionIds.sort().join(',')
+  const cacheKey = useMemo(
+    () => sessions.map(s => s.id).sort().join(','),
+    [sessions]
+  )
 
   useEffect(() => {
     if (sessions.length < 5) {
       setInsight(null)
+      setLoading(false)
       return
     }
 
-    if (cacheKey === prevKeyRef.current) return
-    prevKeyRef.current = cacheKey
+    abortRef.current?.abort()
+    const controller = new AbortController()
+    abortRef.current = controller
 
-    let cancelled = false
     setInsight(null)
     setError(false)
     setLoading(true)
 
+    const ids = sessions.map(s => s.id)
+
     fetch('/api/pattern', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ sessionIds }),
+      body: JSON.stringify({ sessionIds: ids }),
+      signal: controller.signal,
     })
       .then(async res => {
         if (!res.ok) throw new Error()
         const data = await res.json()
-        if (!cancelled) setInsight(data.insight)
+        setInsight(data.insight)
       })
-      .catch(() => { if (!cancelled) setError(true) })
-      .finally(() => { if (!cancelled) setLoading(false) })
+      .catch(err => {
+        if (err.name !== 'AbortError') setError(true)
+      })
+      .finally(() => {
+        if (!controller.signal.aborted) setLoading(false)
+      })
 
-    return () => { cancelled = true }
-  }, [cacheKey, sessions.length, sessionIds])
+    return () => controller.abort()
+  }, [cacheKey, sessions])
 
   if (sessions.length < 5 || error) return null
   if (!insight && !loading) return null
