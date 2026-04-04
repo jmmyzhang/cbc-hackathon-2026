@@ -119,11 +119,11 @@ export default function BodyMap({ onSubmit }: Props) {
       <div style={{ display: 'flex', gap: 8, justifyContent: 'center', padding: '0 8px' }}>
         <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 4, flex: 1 }}>
           <span style={labelStyle}>Front</span>
-          <BodySilhouette view="front" selectedRegions={filledRegions} onToggle={handleToggle} onRemove={handleRemove} />
+          <BodySilhouette view="front" selectedRegions={filledRegions} activeRegion={activeRegion} onToggle={handleToggle} onRemove={handleRemove} />
         </div>
         <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 4, flex: 1 }}>
           <span style={labelStyle}>Back</span>
-          <BodySilhouette view="back" selectedRegions={filledRegions} onToggle={handleToggle} onRemove={handleRemove} />
+          <BodySilhouette view="back" selectedRegions={filledRegions} activeRegion={activeRegion} onToggle={handleToggle} onRemove={handleRemove} />
         </div>
       </div>
 

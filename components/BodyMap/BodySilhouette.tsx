@@ -7,6 +7,7 @@ import { BodyRegion } from '@/lib/types'
 type Props = {
   view: 'front' | 'back'
   selectedRegions: Set<BodyRegion>
+  activeRegion: BodyRegion | null
   onToggle: (region: BodyRegion) => void
   onRemove?: (region: BodyRegion) => void
 }
@@ -49,7 +50,7 @@ function regionStyle(selected: boolean): React.CSSProperties {
   }
 }
 
-export default function BodySilhouette({ view, selectedRegions, onToggle, onRemove }: Props) {
+export default function BodySilhouette({ view, selectedRegions, activeRegion, onToggle, onRemove }: Props) {
   const longPressTimer = useRef<ReturnType<typeof setTimeout> | null>(null)
   const didLongPress = useRef(false)
 
@@ -80,10 +81,11 @@ export default function BodySilhouette({ view, selectedRegions, onToggle, onRemo
         const selected = selectedRegions.has(id)
         const label = id.split('-').map(w => w[0].toUpperCase() + w.slice(1)).join(' ')
 
+        const isActive = id === activeRegion
         const commonProps = {
           key: id,
           style: regionStyle(selected),
-          className: selected ? 'region-selected' : '',
+          className: [selected ? 'region-selected' : '', isActive ? 'region-active' : ''].filter(Boolean).join(' '),
           role: 'button' as const,
           tabIndex: 0,
           'aria-label': `${label}${selected ? ' — long press to remove' : ' — tap to select'}`,
